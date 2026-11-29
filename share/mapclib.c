@@ -2226,8 +2226,23 @@ static void read_map(struct mapc_context *ctx, fs_file fin)
         if (t == T_BEG)
             read_ent(ctx, fin);
 
-    if (ctx->static_geom_count > 0 && fp->bc > 0)
+    if (ctx->static_geom_count > 0)
     {
+        if (fp->bc == 0)
+        {
+            int bi = incb(ctx);
+            struct b_body *bp = fp->bv + bi;
+
+            bp->p0 = -1;
+            bp->p1 = -1;
+            bp->ni = -1;
+            bp->l0 = 0;
+            bp->lc = 0;
+            bp->g0 = fp->ic;
+            bp->gc = 0;
+            ctx->body_has_e[bi] = 0;
+        }
+
         if (fp->bv[0].gc > 0)
         {
             int old_g0 = fp->bv[0].g0;
