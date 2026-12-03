@@ -118,6 +118,8 @@ int  file_rename(const char *, const char *);
 int  file_size(const char *);
 void file_copy(FILE *fin, FILE *fout);
 
+time_t file_mtime(const char *path);
+
 /* Paths. */
 
 int path_is_sep(int);

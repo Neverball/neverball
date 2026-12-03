@@ -65,7 +65,7 @@ static int cmp_items(const void *A, const void *B)
     if (strcmp(base_name_sans(b->path, ".nbr"), USER_REPLAY_FILE) == 0)
         return +1;
 
-    return strcmp(a->path, b->path);
+    return b->mtime - a->mtime;
 }
 
 /*---------------------------------------------------------------------------*/

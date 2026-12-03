@@ -294,7 +294,7 @@ const char *fs_get_write_dir(void)
  */
 static List zip_list_files(mz_zip_archive *zip, const char *path)
 {
-    List files = NULL;
+    List list = NULL;
 
     if (zip)
     {
@@ -317,53 +317,73 @@ static List zip_list_files(mz_zip_archive *zip, const char *path)
 
                 if (strcmp(path, dn) == 0)
                 {
-                    char *copy = strdup(base_name(file_stat.m_filename));
-                    if (copy)
+                    struct dir_item *item = dir_item_new();
+
+                    if (!item)
+                        continue;
+
+                    item->path = strdup(base_name(file_stat.m_filename));
+                    item->mtime = file_stat.m_time;
+                    
+                    if (!list_push(&list, item))
                     {
-                        if (!list_push(&files, copy))
-                            free(copy);
+                        free(item->path);
+                        item->path = NULL;
+                        dir_item_free(&item);
                     }
                 }
             }
     }
 
-    return files;
+    return list;
 }
 
-static void zip_list_free(List files)
+static void zip_list_free(List list)
 {
-    while (files)
+    while (list)
     {
-        free(files->data);
-        files = list_rest(files);
+        if (list->data)
+        {
+            struct dir_item *item = list->data;
+
+            free(item->path);
+            item->path = NULL;
+            dir_item_free(&item);
+
+            list->data = NULL;
+        }
+
+        list = list_rest(list);
     }
 }
 
 /*---------------------------------------------------------------------------*/
 
 /*
- * Uniquely insert strings from a List into another List.
+ * Uniquely insert dir_items from a List into another List.
  *
  * Target List is assumed to be pre-sorted.
  *
- * String data is assumed to be heap-allocated.
+ * Item data is assumed to be heap-allocated.
  */
-static void insert_strings_into_list(List *items, List strings)
+static void insert_items_into_list(List *outp, List in)
 {
-    List str;
+    List il;
 
-    for (str = strings; str; str = str->next)
+    for (il = in; il; il = il->next)
     {
+        struct dir_item *i_item = il->data;
         int skip = 0;
-        List p, l;
+        List op, ol;
 
-        /* "Inspired" by PhysicsFS file enumeration code. */
+        /* Find the insertion point. */
 
-        for (p = NULL, l = *items; l; p = l, l = l->next)
+        for (op = NULL, ol = *outp; ol; op = ol, ol = ol->next)
         {
+            struct dir_item *o_item = ol->data;
             int cmp;
 
-            if ((cmp = strcmp(l->data, str->data)) >= 0)
+            if ((cmp = strcmp(o_item->path, i_item->path)) >= 0)
             {
                 skip = (cmp == 0);
                 break;
@@ -372,18 +392,18 @@ static void insert_strings_into_list(List *items, List strings)
 
         if (!skip)
         {
-            List node = list_cons(str->data, p ? p->next : *items);
+            List node = list_cons(i_item, op ? op->next : *outp);
 
             if (node)
             {
-                if (p)
-                    p->next = node;
+                if (op)
+                    op->next = node;
                 else
-                    *items = node;
+                    *outp = node;
 
-                /* We will free the string data ourselves. */
+                /* We will free the item data ourselves. */
 
-                str->data = NULL;
+                il->data = NULL;
             }
         }
     }
@@ -417,7 +437,7 @@ static List list_files(const char *path)
         }
 
         if (path_files)
-            insert_strings_into_list(&all_files, path_files);
+            insert_items_into_list(&all_files, path_files);
 
         /* Free any leftover string data and List cells. */
 
@@ -437,7 +457,17 @@ static void free_files(List files)
 {
     while (files)
     {
-        free(files->data);
+        if (files->data)
+        {
+            struct dir_item *item = files->data;
+
+            free(item->path);
+            item->path = NULL;
+            dir_item_free(&item);
+
+            files->data = NULL;
+        }
+
         files = list_rest(files);
     }
 }

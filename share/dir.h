@@ -1,14 +1,20 @@
 #ifndef DIR_H
 #define DIR_H
 
+#include <time.h>
+
 #include "array.h"
 #include "list.h"
 
 struct dir_item
 {
-    const char *path;
+    char *path;
+    time_t mtime;
     void *data;
 };
+
+struct dir_item *dir_item_new(void);
+void dir_item_free(struct dir_item **);
 
 /*
  * A minor convenience for quick member access, as in "DIR_ITEM_GET(a,

@@ -25,6 +25,7 @@
 #include "base_config.h"
 #include "fs.h"
 #include "log.h"
+#include "dir.h"
 
 /*---------------------------------------------------------------------------*/
 
