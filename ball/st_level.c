@@ -339,6 +339,9 @@ int goto_abandon(void)
     if (curr_mode() == MODE_CHALLENGE)
         return goto_state(&st_abandon);
 
+    if (curr_status() == GAME_NONE)
+        progress_stat(GAME_NONE);
+
     progress_stop();
     return goto_exit();
 }
@@ -364,7 +367,8 @@ static int abandon_action(int tok, int val)
         return goto_state(abandon_back);
 
     case ABANDON_YES:
-        progress_stat(GAME_NONE);
+        if (curr_status() == GAME_NONE)
+            progress_stat(GAME_NONE);
         progress_stop();
         audio_music_stop();
         return goto_exit();

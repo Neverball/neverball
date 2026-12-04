@@ -246,7 +246,7 @@ void progress_stop(void)
     int d;
 
     if (level)
-        d = (curr_clock() == level_time(level));
+        d = (curr_time_elapsed() == 0.0f);
     else
         d = 0;
 

@@ -65,7 +65,6 @@ static int demo_header_read(fs_file fp, struct demo *d)
 {
     int magic;
     int version;
-    int t;
 
     struct tm date;
     char datestr[DATELEN];
@@ -73,11 +72,9 @@ static int demo_header_read(fs_file fp, struct demo *d)
     magic   = get_index(fp);
     version = get_index(fp);
 
-    t = get_index(fp);
-
-    if (magic == DEMO_MAGIC && version == DEMO_VERSION && t)
+    if (magic == DEMO_MAGIC && version == DEMO_VERSION)
     {
-        d->timer = t;
+        d->timer = get_index(fp);
 
         d->coins  = get_index(fp);
         d->status = get_index(fp);
