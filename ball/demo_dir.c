@@ -21,6 +21,7 @@
 #include "demo.h"
 #include "demo_dir.h"
 #include "fs.h"
+#include "config.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -56,7 +57,7 @@ static int scan_item(struct dir_item *item)
     return str_ends_with(item->path, ".nbr");
 }
 
-static int cmp_items(const void *A, const void *B)
+static int cmp_items_by_mtime(const void *A, const void *B)
 {
     const struct dir_item *a = A, *b = B;
 
@@ -68,6 +69,18 @@ static int cmp_items(const void *A, const void *B)
     return b->mtime - a->mtime;
 }
 
+static int cmp_items_by_path(const void *A, const void *B)
+{
+    const struct dir_item *a = A, *b = B;
+
+    if (strcmp(base_name_sans(a->path, ".nbr"), USER_REPLAY_FILE) == 0)
+        return -1;
+    if (strcmp(base_name_sans(b->path, ".nbr"), USER_REPLAY_FILE) == 0)
+        return +1;
+
+    return strcmp(a->path, b->path);
+}
+
 /*---------------------------------------------------------------------------*/
 
 Array demo_dir_scan(void)
@@ -75,9 +88,17 @@ Array demo_dir_scan(void)
     Array items;
 
     if ((items = fs_dir_scan("Replays", scan_item)))
-        array_sort(items, cmp_items);
+        demo_dir_sort(items, config_get_d(CONFIG_REPLAY_ORDER_BY));
 
     return items;
+}
+
+void demo_dir_sort(Array items, int order_by)
+{
+    if (order_by == 1)
+        array_sort(items, cmp_items_by_path);
+    else
+        array_sort(items, cmp_items_by_mtime);
 }
 
 void demo_dir_load(Array items, int lo, int hi)

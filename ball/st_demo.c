@@ -54,12 +54,15 @@ static int last  = 0;
 static int selected = 0;
 static int last_viewed = 0;
 
+static int order_by_id = 0;
+
 /*---------------------------------------------------------------------------*/
 
 enum
 {
     DEMO_PLAY = GUI_LAST,
-    DEMO_SELECT
+    DEMO_SELECT,
+    DEMO_ORDER_BY,
 };
 
 static void demo_select(int i);
@@ -85,6 +88,13 @@ static int demo_action(int tok, int val)
 
     case DEMO_SELECT:
         demo_select(val);
+        break;
+    
+    case DEMO_ORDER_BY:
+        config_tgl_d(CONFIG_REPLAY_ORDER_BY);
+        demo_dir_sort(items, config_get_d(CONFIG_REPLAY_ORDER_BY));
+        first = 0;
+        goto_state(&st_demo);
         break;
 
     case DEMO_PLAY:
@@ -318,6 +328,14 @@ static int demo_gui(void)
             {
                 gui_label(jd, _("Select Replay"), GUI_SML, 0,0);
                 gui_filler(jd);
+
+                order_by_id = gui_state(jd, _("A-Z"), GUI_TNY, DEMO_ORDER_BY, 1);
+
+                if (config_get_d(CONFIG_REPLAY_ORDER_BY) == 1)
+                    gui_toggle(order_by_id);
+
+                gui_space(jd);
+
                 gui_navig(jd, total, first, DEMO_STEP);
             }
 

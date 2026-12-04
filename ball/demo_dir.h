@@ -10,5 +10,6 @@
 Array demo_dir_scan(void);
 void  demo_dir_load(Array, int lo, int hi);
 void  demo_dir_free(Array);
+void  demo_dir_sort(Array items, int order_by);
 
 #endif
