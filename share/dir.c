@@ -120,6 +120,9 @@ void dir_list_free(List list)
         {
             struct dir_item *item = list->data;
 
+            free(item->path);
+            item->path = NULL;
+
             dir_item_free(&item);
 
             list->data = NULL;
