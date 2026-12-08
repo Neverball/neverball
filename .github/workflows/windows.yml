@@ -16,7 +16,7 @@ jobs:
   build:
     name: Build Windows (${{ matrix.arch }})
     runs-on: ubuntu-latest
-    container: fedora:41
+    container: fedora:44
     strategy:
       fail-fast: false
       matrix:

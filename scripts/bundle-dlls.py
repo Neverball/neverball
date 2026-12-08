@@ -13,6 +13,13 @@ import subprocess
 import sys
 
 
+# DLLs loaded dynamically at runtime (e.g., via LoadLibrary) rather than
+# listed in PE import tables.
+RUNTIME_LOADED_DLLS = {
+    "sdl2.dll": ("sdl3.dll",),
+}
+
+
 def parse_dll_dependencies(binary_path, objdump_bin="objdump"):
     """Extracts required DLL names from a PE binary using objdump."""
     try:
@@ -65,6 +72,7 @@ def main():
     while queue:
         curr = queue.pop(0)
         deps = parse_dll_dependencies(curr, objdump_bin=args.objdump)
+        deps.extend(RUNTIME_LOADED_DLLS.get(os.path.basename(curr).lower(), ()))
 
         for dep in deps:
             dep_key = dep.lower()
