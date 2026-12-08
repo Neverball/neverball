@@ -2186,20 +2186,16 @@ static void read_ent(struct mapc_context *ctx, fs_file fin)
     if (!strcmp(v[i], "item_health_small"))        make_item(ctx, k, v, c);
     if (!strcmp(v[i], "item_clock"))               make_item(ctx, k, v, c);
     if (!strcmp(v[i], "info_camp"))                make_swch(ctx, k, v, c, 1);
-    if (!strcmp(v[i], "game_switch") ||
-        !strcmp(v[i], "info_switch"))              make_swch(ctx, k, v, c, 0);
+    if (!strcmp(v[i], "game_switch"))              make_swch(ctx, k, v, c, 0);
     if (!strcmp(v[i], "info_null"))                make_bill(ctx, k, v, c);
     if (!strcmp(v[i], "path_corner"))              make_path(ctx, k, v, c);
     if (!strcmp(v[i], "info_player_start"))        make_ball(ctx, k, v, c, 1);
-    if (!strcmp(v[i], "game_ball") ||
-        !strcmp(v[i], "info_ball"))                make_ball(ctx, k, v, c, 0);
+    if (!strcmp(v[i], "game_ball"))                make_ball(ctx, k, v, c, 0);
     if (!strcmp(v[i], "info_player_intermission")) make_view(ctx, k, v, c);
     if (!strcmp(v[i], "info_player_deathmatch"))   make_goal(ctx, k, v, c, 1);
-    if (!strcmp(v[i], "game_goal") ||
-        !strcmp(v[i], "info_goal"))                make_goal(ctx, k, v, c, 0);
+    if (!strcmp(v[i], "game_goal"))                make_goal(ctx, k, v, c, 0);
     if (!strcmp(v[i], "target_teleporter"))        make_jump(ctx, k, v, c, 1);
-    if (!strcmp(v[i], "game_jump") ||
-        !strcmp(v[i], "info_jump"))                make_jump(ctx, k, v, c, 0);
+    if (!strcmp(v[i], "game_jump"))                make_jump(ctx, k, v, c, 0);
     if (!strcmp(v[i], "target_position"))          make_targ(ctx, k, v, c);
     if (!strcmp(v[i], "worldspawn"))
     {
