@@ -15,8 +15,8 @@ Some important differences are as follows:
   * Neverball maps need not be closed. Neverball environments are generally entirely visible all of the time, so all the attention paid to visibility by Quake becomes unnecessary. Maps don't leak. 
   * Brushes are referred to as "lumps". They may overlap. In fact, it is sometimes advantageous to overlap lumps. 
   * Shaders do not modify geometry. The textures you apply are the textures that appear in Neverball. 
-  * No curves. Neverball physics doesn't consider them. See [Curve.c](Curve.md) for info on generating curves in Radiant.
-  * Most of Quake's entities are meaningless in Neverball. A few of them are used, but in modified form. See [Entities](Entities.md). 
+  * No curves. Neverball physics doesn't consider them. See [Curve.c](curve.md) for info on generating curves in Radiant.
+  * Most of Quake's entities are meaningless in Neverball. A few of them are used, but in modified form. See [Entities](entities.md). 
   * No lights. All lighting is dynamic.
 
 ## Creating Brushes
@@ -42,7 +42,7 @@ Merge two or more brushes into one (if allowed) in the menu "Selection", "CGS", 
 
 One may also substract, but exercise caution with this feature as it can do strange things, particularly with curves.
 
-Please refer to the [Editing recommendations](Editing.md) for instructions on what **NOT TO DO!** and advanced techniques.
+Please refer to the [Editing recommendations](editing.md) for instructions on what **NOT TO DO!** and advanced techniques.
 
 ## Textures
 
@@ -62,13 +62,13 @@ Increase/decrease the texture's size by adjusting the 'scale' value.
 
 The increment values are the numbers increased/decreased when clicking on the arrows.
 
-It is recommended to align brushes to the grid for easier texture placement. See [Editing recommendations](Editing.md) for details about texture placement.
+It is recommended to align brushes to the grid for easier texture placement. See [Editing recommendations](editing.md) for details about texture placement.
 
 See [Adding Material](Material.md) section if you want create new textures.
 
 ## Entities
 
-Create [entities](Entities.md) with a right click in the desired location, then select the entity name from the contextual menu.
+Create [entities](entities.md) with a right click in the desired location, then select the entity name from the contextual menu.
 
 Press `N` to open the entities menu, and set up your entity; to add a key, type its name, its value and press enter.
 
