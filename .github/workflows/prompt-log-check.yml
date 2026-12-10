@@ -1,0 +1,79 @@
+name: Prompt Log
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: read
+
+jobs:
+  prompt-log:
+    name: check for prompt logs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Analyze commits and prompt logs
+        id: analyze
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REPO: ${{ github.repository }}
+          SERVER_URL: ${{ github.server_url }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_SHA: ${{ github.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: python3 .github/scripts/prompt_log_check.py
+
+      - name: Publish Prompt Log Check Run
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const payloadPath = path.join(process.env.RUNNER_TEMP || '/tmp', 'prompt_log_check_payload.json');
+            const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+
+            const publishCheck = async (item) => {
+              const params = {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: item.name,
+                head_sha: item.head_sha,
+                status: 'completed',
+                conclusion: item.conclusion,
+                output: {
+                  title: item.title,
+                  summary: item.summary,
+                },
+              };
+              if (item.details_url) {
+                params.details_url = item.details_url;
+              }
+              await github.rest.checks.create(params);
+            };
+
+            for (const item of payload.checks || []) {
+              try {
+                await publishCheck(item);
+              } catch (err) {
+                if (err && err.status === 403) {
+                  core.notice('Unable to create Check Run (likely a fork PR with read-only token). Summary written to job step summary.');
+                  break;
+                } else if (err && err.status === 422) {
+                  core.warning(`Skipping Check Run for ${item.head_sha}: ${err.message}`);
+                } else {
+                  throw err;
+                }
+              }
+            }
