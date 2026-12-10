@@ -7,6 +7,12 @@ on:
     branches:
       - main
       - master
+  workflow_dispatch:
+    inputs:
+      range:
+        description: 'Optional git commit range or ref to scan (e.g. HEAD~20..HEAD). Leave empty to backfill all prompt logs.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -33,6 +39,7 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_SHA: ${{ github.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
+          DISPATCH_RANGE: ${{ inputs.range }}
         run: python3 .github/scripts/prompt_log_check.py
 
       - name: Publish Prompt Log Check Run
@@ -43,6 +50,37 @@ jobs:
             const path = require('path');
             const payloadPath = path.join(process.env.RUNNER_TEMP || '/tmp', 'prompt_log_check_payload.json');
             const payload = JSON.parse(fs.readFileSync(payloadPath, 'utf8'));
+            const checks = payload.checks || [];
+            const paceMs = (context.eventName === 'workflow_dispatch' || checks.length > 20) ? 1000 : 0;
+
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            const isRateLimitError = (err) => {
+              if (!err) return false;
+              if (err.status === 429) return true;
+              if (err.status === 403) {
+                const headers = (err.response && err.response.headers) || {};
+                if (headers['retry-after'] || headers['x-ratelimit-remaining'] === '0') return true;
+                if (/rate limit/i.test(err.message || '')) return true;
+              }
+              return false;
+            };
+
+            const getRetryDelayMs = (err) => {
+              const headers = (err.response && err.response.headers) || {};
+              const retryAfter = Number(headers['retry-after']);
+              if (Number.isFinite(retryAfter) && retryAfter > 0) {
+                return Math.min(retryAfter * 1000, 120000);
+              }
+              const resetEpoch = Number(headers['x-ratelimit-reset']);
+              if (Number.isFinite(resetEpoch) && resetEpoch > 0) {
+                const deltaSec = resetEpoch - Math.floor(Date.now() / 1000);
+                if (deltaSec >= 1 && deltaSec <= 120) {
+                  return deltaSec * 1000;
+                }
+              }
+              return 60000;
+            };
 
             const publishCheck = async (item) => {
               const params = {
@@ -60,14 +98,34 @@ jobs:
               if (item.details_url) {
                 params.details_url = item.details_url;
               }
-              await github.rest.checks.create(params);
+              for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                  await github.rest.checks.create(params);
+                  return;
+                } catch (err) {
+                  if (isRateLimitError(err) && attempt < 2) {
+                    const delayMs = getRetryDelayMs(err);
+                    core.warning(`GitHub API rate limit hit for ${item.head_sha}; retrying in ${Math.round(delayMs / 1000)}s...`);
+                    await sleep(delayMs);
+                    continue;
+                  }
+                  throw err;
+                }
+              }
             };
 
-            for (const item of payload.checks || []) {
+            for (let i = 0; i < checks.length; i++) {
+              const item = checks[i];
+              if (i > 0 && paceMs > 0) {
+                await sleep(paceMs);
+              }
               try {
                 await publishCheck(item);
               } catch (err) {
-                if (err && err.status === 403) {
+                if (isRateLimitError(err)) {
+                  core.warning(`GitHub API rate limit persisted after retries (${i}/${checks.length} checks published).`);
+                  break;
+                } else if (err && err.status === 403) {
                   core.notice('Unable to create Check Run (likely a fork PR with read-only token). Summary written to job step summary.');
                   break;
                 } else if (err && err.status === 422) {
