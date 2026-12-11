@@ -185,14 +185,13 @@ If you want your level sets to appear side by side in-game, avoid using your lev
 
 A level shot is a screen-shot of a level without the ball or any coins visible. It is used to preview a level in the level selection screen. There are two ways to acquire a level shot: per level, and per set.
 
-To acquire a single level shot, press F12 at the level's intro screen. This will clear the HUD and all entities. Then, press F10 to take a screen-shot normally. Rename the screen-shot as needed and prepare it as described below. 
+If you take the per-level approach, you must follow these two rules :
 
-To capture level shots for an entire set, go to the set's selection screen and press F12. This will iterate through all levels and automatically take a screen-shot of each. The resulting BMP files will have the same name as the source SOL file as listed in the levels.txt file. 
+  * set your game window to a 4:3 aspect ratio prior to taking any screenshots 
+  * once taken, resize your screenshots to a power-of-two width and height
 
-_NOTE: If the SOL file has the name "sol/foo.sol" then the resulting screen-shot will have the name "sol/foo.bmp". Thus, if your normal screen-shot directory is your home directory, you must ensure that $(HOME)/sol exists and that the level shots may be written there._
+Per-set level shots do both of these for your automatically.
 
-To appear properly in level selection screen, a level shot must have power-of-two size. Screen-shots generally don't, thus they must be non-uniformly scaled. 256x256 in jpg format is recommended. Both the size and format of the image are optional. 
+To acquire a single level shot, press `F10` at the level's intro screen. This will clear the HUD and all entities. Then, press `F12` to take a screen-shot normally. Rename the screen-shot as needed and resize it to a power-of-two width and height. 
 
-The author uses the following ImageMagick command to convert an entire set of level shots to jpg. 
-
-    mogrify -resize 256x256! -format jpg -quality 95 *.png
+To capture level shots for an entire set, go to the set's selection screen and press `F8`. This will iterate through all levels and automatically take a screen-shot of each. The resulting PNG files be stored under *~/.neverball/Screenshots/shot-{set_id}*.
