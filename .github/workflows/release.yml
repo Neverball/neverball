@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   prepare:
-    name: Create Draft Release
+    name: Prepare Release
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -59,29 +59,14 @@ jobs:
           tar -czf "artifacts/${TAG}.tar.gz" -C "$SRC_DIR" "${TAG}"
           rm -rf "$SRC_DIR"
 
-      - name: Create GitHub Draft Release
+      - name: Upload source archive to Draft Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.meta.outputs.tag }}"
-          ARGS=(
-            "$TAG"
-            "artifacts/${TAG}.tar.gz"
-            --repo "$GITHUB_REPOSITORY"
-            --title "Neverball ${TAG#neverball-}"
-            --draft
-          )
-          if [ -f doc/release-notes.md ]; then
-            ARGS+=(--notes-file doc/release-notes.md)
-          else
-            ARGS+=(--notes "")
-          fi
-          case "$TAG" in
-            *-alpha*|*-beta*|*-rc*)
-              ARGS+=(--prerelease)
-              ;;
-          esac
-          gh release create "${ARGS[@]}"
+          gh release upload "$TAG" "artifacts/${TAG}.tar.gz" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
 
   macos:
     needs: prepare
