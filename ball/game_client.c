@@ -334,7 +334,7 @@ static struct game_base client_base;
 
 int  game_client_init(const char *file_name)
 {
-    char *back_name = "", *grad_name = "";
+    const char *back_name = "", *grad_name = "";
     int i;
 
     coins  = 0;
@@ -419,8 +419,19 @@ int  game_client_init(const char *file_name)
 
     /* Initialize background. */
 
-    back_init(grad_name);
     sol_load_full(&gd.back, back_name, 0);
+
+    if (!(grad_name && *grad_name))
+        for (i = 0; i < gd.back.base.dc; ++i)
+        {
+            const char *k = gd.back.base.av + gd.back.base.dv[i].ai;
+            const char *v = gd.back.base.av + gd.back.base.dv[i].aj;
+
+            if (strcmp(k, "grad") == 0)
+                grad_name = v;
+        }
+
+    back_init(grad_name);
 
     /* Initialize lighting. */
 
