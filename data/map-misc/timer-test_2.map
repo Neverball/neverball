@@ -5,7 +5,6 @@
 "author" "Ian Walker"
 "version" "1"
 "back" "map-back/jupiter.sol"
-"grad" "back/space.png"
 "shot" "shot-easy/easy.jpg"
 "song" "bgm/track4.ogg"
 "time" "15000"

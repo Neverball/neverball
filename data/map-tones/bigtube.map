@@ -6,7 +6,6 @@
 "levelname" "bigtube"
 "bonus" "1"
 "back" "map-back/alien.sol"
-"grad" "back/alien.png"
 "shot" "shot-tones/bigtube.jpg"
 "song" "bgm/track5.ogg"
 "time" "9000"

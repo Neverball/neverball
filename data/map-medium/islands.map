@@ -5,7 +5,6 @@
 "version" "1.1"
 "shot" "shot-medium/islands.jpg"
 "back" "map-back/jupiter.sol"
-"grad" "back/space.png"
 "song" "bgm/track4.ogg"
 "coin_hs" "64 50"
 "time_hs" "1200 2000"

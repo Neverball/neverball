@@ -5,7 +5,6 @@
 "author" "Janis Rucis"
 "version" "1.1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "shot" "shot-easy/groundbreak.jpg"
 "song" "bgm/track1.ogg"
 "time" "12000"

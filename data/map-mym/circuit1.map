@@ -5,7 +5,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1.2"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "shot" "shot-mym/circuit1.jpg"
 "song" "bgm/track3.ogg"
 "time" "8000"

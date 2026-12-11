@@ -5,7 +5,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "shot" "shot-mym/ghosts.jpg"
 "song" "bgm/track3.ogg"
 "time" "10000"

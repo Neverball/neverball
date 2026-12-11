@@ -6,7 +6,6 @@
 "levelname" "swish"
 "version" "1"
 "back" "map-back/ocean.sol"
-"grad" "back/ocean.png"
 "shot" "shot-tones/swish.jpg"
 "song" "bgm/track2.ogg"
 "time" "8000"

@@ -6,7 +6,6 @@
 "levelname" "maze1"
 "version" "1"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "shot" "shot-tones/tonesmaze.jpg"
 "song" "bgm/track3.ogg"
 "time" "21965"

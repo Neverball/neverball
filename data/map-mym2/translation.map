@@ -5,7 +5,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/jupiter.sol"
-"grad" "back/space.png"
 "song" "bgm/track4.ogg"
 "shot" "shot-mym2/translation.jpg"
 "time" "5000"

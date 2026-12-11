@@ -5,7 +5,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "shot" "shot-mym2/sonic.jpg"
 "song" "bgm/track3.ogg"
 "time" "6000"

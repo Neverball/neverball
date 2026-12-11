@@ -5,7 +5,6 @@
 "version" "1.1"
 "shot" "shot-medium/drops.jpg"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "song" "bgm/track3.ogg"
 "time" "9000"
 "goal" "20"

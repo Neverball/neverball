@@ -6,7 +6,6 @@
 "levelname" "check"
 "version" "1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "shot" "shot-tones/check.jpg"
 "song" "bgm/track1.ogg"
 "time" "27500"

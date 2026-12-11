@@ -5,7 +5,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1.1"
 "back" "map-back/jupiter.sol"
-"grad" "back/space.png"
 "shot" "shot-easy/roundcoins.jpg"
 "song" "bgm/track4.ogg"
 "time" "12000"

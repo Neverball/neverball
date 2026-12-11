@@ -6,7 +6,6 @@
 "version" "1"
 "message" "La machine à circonvolutions.\Easy, the goal is just above you."
 "back" "map-back/jupiter.sol"
-"grad" "back/space.png"
 "song" "bgm/track4.ogg"
 "shot" "shot-mym2/bigball.jpg"
 "time" "9000"

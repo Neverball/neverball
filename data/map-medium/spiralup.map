@@ -5,7 +5,6 @@
 "version" "1.1"
 "shot" "shot-medium/spiralup.jpg"
 "back" "map-back/alien.sol"
-"grad" "back/alien.png"
 "song" "bgm/track5.ogg"
 "time" "4500"
 "goal" "30"

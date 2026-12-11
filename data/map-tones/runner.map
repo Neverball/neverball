@@ -5,7 +5,6 @@
 "levelname" "runner"
 "version" "1"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "shot" "shot-tones/runner.jpg"
 "song" "bgm/track3.ogg"
 "time" "18000"

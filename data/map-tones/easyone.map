@@ -5,7 +5,6 @@
 "levelname" "easyone"
 "version" "1"
 "back" "map-back/alien.sol"
-"grad" "back/alien.png"
 "shot" "shot-tones/easyone.jpg"
 "song" "bgm/track5.ogg"
 "time" "10000"

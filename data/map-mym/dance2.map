@@ -4,7 +4,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1.2"
 "back" "map-back/ocean.sol"
-"grad" "back/ocean.png"
 "shot" "shot-mym/dance2.jpg"
 "song" "bgm/track2.ogg"
 "time" "9000"

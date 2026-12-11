@@ -5,7 +5,6 @@
 "levelname" "skiball"
 "version" "1"
 "back" "map-back/ocean.sol"
-"grad" "back/ocean.png"
 "shot" "shot-tones/skiball.jpg"
 "song" "bgm/track2.ogg"
 "time" "9000"

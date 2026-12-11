@@ -6,7 +6,6 @@
 "levelname" "canals"
 "version" "1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "shot" "shot-tones/canals.jpg"
 "song" "bgm/track1.ogg"
 "time" "6000"

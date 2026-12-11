@@ -5,7 +5,6 @@
 "author" "Florian Priester"
 "shot" "shot-fwp/ladybirds.png"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "song" "bgm/track3.ogg"
 "time" "12000"
 "goal" "24"

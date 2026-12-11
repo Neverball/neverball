@@ -4,7 +4,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/ocean.sol"
-"grad" "back/ocean.png"
 "song" "bgm/track2.ogg"
 "shot" "shot-mym2/bombman.jpg"
 "time" "12000"

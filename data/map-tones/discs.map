@@ -5,7 +5,6 @@
 "levelname" "discs"
 "version" "1"
 "back" "map-back/alien.sol"
-"grad" "back/alien.png"
 "shot" "shot-tones/discs.jpg"
 "song" "bgm/track5.ogg"
 "time" "13000"

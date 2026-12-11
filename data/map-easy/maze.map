@@ -5,7 +5,6 @@
 "author" "Robert Kooima"
 "version" "1.1"
 "back" "map-back/alien.sol"
-"grad" "back/alien.png"
 "shot" "shot-easy/maze.jpg"
 "song" "bgm/track5.ogg"
 "time" "9000"

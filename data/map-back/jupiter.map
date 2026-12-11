@@ -1,5 +1,6 @@
 {
 "classname" "worldspawn"
+"grad" "back/space.png"
 }
 {
 "classname" "info_null"

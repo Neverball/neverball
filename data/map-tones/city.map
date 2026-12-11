@@ -5,7 +5,6 @@
 "author" "Ian Walker"
 "levelname" "city"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "shot" "shot-tones/city.jpg"
 "song" "bgm/track3.ogg"
 "time" "9000"

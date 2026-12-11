@@ -4,7 +4,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "song" "bgm/track1.ogg"
 "shot" "shot-misc/freefall-old.jpg"
 "time" "12000"

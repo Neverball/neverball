@@ -5,7 +5,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "song" "bgm/track1.ogg"
 "shot" "shot-mym2/grinder.jpg"
 "time" "12000"

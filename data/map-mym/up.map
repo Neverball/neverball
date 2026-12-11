@@ -5,7 +5,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1.1"
 "back" "map-back/alien.sol"
-"grad" "back/alien.png"
 "shot" "shot-mym/up.jpg"
 "song" "bgm/track5.ogg"
 "time" "3000"

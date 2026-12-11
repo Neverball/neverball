@@ -7,7 +7,6 @@
 "_tb_textures" "textures/mtrl"
 "goal" "1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 }
 // entity 1
 {

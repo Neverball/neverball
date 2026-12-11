@@ -4,7 +4,6 @@
 {
 "classname" "worldspawn"
 "back" "map-back/volcano.sol"
-"grad" "back/volcano.png"
 "song" "bgm/track6.ogg"
 "version" "1.0"
 // brush 0

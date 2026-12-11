@@ -5,7 +5,6 @@
 "author" "Robert Kooima"
 "version" "1.1"
 "back" "map-back/volcano.sol"
-"grad" "back/volcano.png"
 "shot" "shot-hard/quads.jpg"
 "song" "bgm/track6.ogg"
 "time" "6000"

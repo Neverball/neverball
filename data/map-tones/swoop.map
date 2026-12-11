@@ -5,7 +5,6 @@
 "author" "Ian Walker"
 "levelname" "swoop"
 "version" "1"
-"grad" "back/alien.png"
 "back" "map-back/alien.sol"
 "shot" "shot-tones/swoop.jpg"
 "song" "bgm/track5.ogg"

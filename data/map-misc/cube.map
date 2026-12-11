@@ -8,7 +8,6 @@
 "version" "1.0"
 "message" "=Rolling Cube=\\A rotating 512x512x512 cube. Holds for 5s, flips in 3s!"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "song" "bgm/track1.ogg"
 "time" "6000"
 "goal" "16"

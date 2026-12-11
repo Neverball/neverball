@@ -7,7 +7,6 @@
 "message" "Follow the trail of coins\to make it through the labyrinth."
 "song" "bgm/track4.ogg"
 "shot" "shot-medium/woodmaze.jpg"
-"grad" "back/space.png"
 "back" "map-back/jupiter.sol"
 "goal" "30"
 "time" "9000"

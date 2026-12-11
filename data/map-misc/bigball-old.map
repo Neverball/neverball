@@ -4,7 +4,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/ocean.sol"
-"grad" "back/ocean.png"
 "shot" "shot-misc/bigball-old.jpg"
 "song" "bgm/track2.ogg"
 "time" "9000"

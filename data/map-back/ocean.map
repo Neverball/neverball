@@ -1,6 +1,7 @@
 // entity 0
 {
 "classname" "worldspawn"
+"grad" "back/ocean.png"
 }
 // entity 67
 {

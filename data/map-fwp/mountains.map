@@ -5,7 +5,6 @@
 "author" "Florian Priester"
 "shot" "shot-fwp/mountains.png"
 "back" "map-back/ocean.sol"
-"grad" "back/ocean.png"
 "song" "bgm/track2.ogg"
 "time" "12000"
 "goal" "50"

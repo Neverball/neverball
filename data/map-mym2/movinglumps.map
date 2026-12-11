@@ -4,7 +4,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "song" "bgm/track3.ogg"
 "shot" "shot-mym2/movinglumps.jpg"
 "time" "7500"

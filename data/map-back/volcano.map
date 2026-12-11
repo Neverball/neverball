@@ -1,5 +1,6 @@
 {
 "classname" "worldspawn"
+"grad" "back/volcano.png"
 }
 
 // ************************ Start Stegosaur *****************************

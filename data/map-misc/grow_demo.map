@@ -9,7 +9,6 @@
 "shot" "shot-misc/grow_demo.jpg"
 "time" "18000"
 "goal" "5"
-"grad" "back/space.png"
 // brush 0
 {
 ( 128 448 0 ) ( 128 320 0 ) ( -128 448 0 ) mtrl/turf-blue 0 0 0 0.5 0.5 0 0 0

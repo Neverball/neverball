@@ -4,7 +4,6 @@
 "author" "Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "shot" "shot-mym/trust.jpg"
 "song" "bgm/track1.ogg"
 "time" "9000"

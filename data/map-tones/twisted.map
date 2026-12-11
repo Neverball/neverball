@@ -6,7 +6,6 @@
 "levelname" "twisted"
 "version" "1"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "shot" "shot-tones/twisted.jpg"
 "song" "bgm/track3.ogg"
 "time" "22000"

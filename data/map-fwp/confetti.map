@@ -5,7 +5,6 @@
 "author" "Florian Priester"
 "shot" "shot-fwp/confetti.png"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "song" "bgm/track1.ogg"
 "time" "18000"
 "goal" "30"

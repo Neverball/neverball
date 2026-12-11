@@ -4,7 +4,6 @@
 "classname" "worldspawn"
 "time" "200"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 // brush 0
 {
 ( 184 256 0 ) ( 184 0 0 ) ( 0 256 0 ) mtrl/turf-green-check2 0 0 0 0.5 0.5 0 0 0

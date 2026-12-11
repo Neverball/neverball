@@ -1,6 +1,7 @@
 // entity 0
 {
 "classname" "worldspawn"
+"grad" "back/land.png"
 }
 {
 "classname" "info_null"

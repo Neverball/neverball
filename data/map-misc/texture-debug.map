@@ -4,7 +4,6 @@
 "author" "Robert Kooima"
 "version" "1"
 "back" "map-back/clouds.sol"
-"grad" "back/land.png"
 "shot" "shot-easy/easy.jpg"
 "song" "bgm/track1.ogg"
 "time" "9000"

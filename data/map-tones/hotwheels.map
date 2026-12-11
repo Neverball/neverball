@@ -4,7 +4,6 @@
 "author" "Ian Walker, Mehdi Yousfi-Monod"
 "version" "1"
 "back" "map-back/city.sol"
-"grad" "back/city.png"
 "song" "bgm/track3.ogg"
 "shot" "shot-tones/hotwheels.jpg"
 "time" "3000"

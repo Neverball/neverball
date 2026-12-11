@@ -5,7 +5,6 @@
 "author" "Florian Priester"
 "shot" "shot-fwp/discs.png"
 "back" "map-back/alien.sol"
-"grad" "back/alien.png"
 "song" "bgm/track5.ogg"
 "time" "12000"
 "goal" "8"
