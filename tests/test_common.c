@@ -6,16 +6,6 @@
 
 #include "test.h"
 #include "common.h"
-#include "fs.h"
-
-/* Stub for fs_gets referenced by common.c read_line */
-char *fs_gets(char *buf, int n, fs_file fh)
-{
-    (void) buf;
-    (void) n;
-    (void) fh;
-    return NULL;
-}
 
 static void test_common_read_line_null(void)
 {

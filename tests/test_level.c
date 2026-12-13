@@ -12,12 +12,8 @@
 /* Stubs for unresolved symbols in ball/level.c */
 
 int CONFIG_PLAYER = 0;
-struct s_base;
-int sol_load_meta(struct s_base *fp, const char *filename) { (void)fp; (void)filename; return 0; }
-void sol_free_base(struct s_base *fp) { (void)fp; }
 struct level *get_level(int i) { (void)i; return NULL; }
 const char *config_get_s(int item) { (void)item; return ""; }
-void log_printf(const char *fmt, ...) { (void)fmt; }
 void score_init_hs(struct score *s, int timer, int coins) { (void)s; (void)timer; (void)coins; }
 void score_time_insert(struct score *s, int *rank, const char *name, int timer, int coins) { (void)s; (void)rank; (void)name; (void)timer; (void)coins; }
 void score_coin_insert(struct score *s, int *rank, const char *name, int timer, int coins) { (void)s; (void)rank; (void)name; (void)timer; (void)coins; }
