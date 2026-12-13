@@ -583,6 +583,9 @@ $(TEST_TARG) : $(TEST_SRCS) $(TEST_MAPC_OBJS)
 test : $(TEST_TARG)
 	./$(TEST_TARG)
 
+check-entities :
+	python3 scripts/check-entities.py
+
 clean-src :
 	$(RM) $(BALL_TARG) $(PUTT_TARG) $(MAPC_TARG) $(TEST_TARG)
 	find ball share putt tests \( -name '*.o' -o -name '*.d' \) -delete
@@ -622,7 +625,7 @@ web-serve : web
 
 #------------------------------------------------------------------------------
 
-.PHONY : all sols locales desktops clean-src clean test web web-serve bg-data bg-web bg-install
+.PHONY : all sols locales desktops clean-src clean test check-entities web web-serve bg-data bg-web bg-install
 
 -include $(BALL_DEPS) $(PUTT_DEPS) $(MAPC_DEPS) $(wildcard tests/*.d)
 
