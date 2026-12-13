@@ -556,6 +556,9 @@ desktops : $(DESKTOPS)
 
 TEST_TARG := tests/test$(X)
 
+# Exclude mapc's main() and objects already compiled directly in TEST_SRCS.
+TEST_MAPC_OBJS := $(filter-out share/mapc.o share/array.o share/common.o share/list.o share/vec3.o,$(MAPC_OBJS))
+
 TEST_SRCS := \
 	tests/test_main.c \
 	tests/test_array.c \
@@ -564,6 +567,7 @@ TEST_SRCS := \
 	tests/test_common.c \
 	tests/test_level.c \
 	tests/test_solid.c \
+	tests/test_mapc.c \
 	share/array.c \
 	share/common.c \
 	share/queue.c \
@@ -573,8 +577,8 @@ TEST_SRCS := \
 	share/solid_vary.c \
 	ball/level.c
 
-$(TEST_TARG) : $(TEST_SRCS)
-	$(CC) $(ALL_CFLAGS) -Ishare -Iball -UNDEBUG -o $@ $^ $(LDFLAGS)
+$(TEST_TARG) : $(TEST_SRCS) $(TEST_MAPC_OBJS)
+	$(CC) $(ALL_CFLAGS) -Ishare -Iball -UNDEBUG -o $@ $^ $(LDFLAGS) $(MAPC_LIBS)
 
 test : $(TEST_TARG)
 	./$(TEST_TARG)
