@@ -169,9 +169,16 @@ static void game_draw_goals(struct s_rend *rend,
     const struct s_vary *vary = &gd->vary;
 
     float goal_p[3], goal_e[4], u[3], a;
+    GLfloat light_p[4];
     int i;
 
     if (gd->goal_e)
+    {
+        light_p[0] = cosf(t);
+        light_p[1] = 0.0f;
+        light_p[2] = sinf(t);
+        light_p[3] = 0.0f;
+
         for (i = 0; i < base->zc; i++)
         {
             sol_entity_p(goal_p, vary, vary->zv[i].mi, vary->zv[i].mj);
@@ -183,10 +190,12 @@ static void game_draw_goals(struct s_rend *rend,
             {
                 glTranslatef(goal_p[0], goal_p[1], goal_p[2]);
                 glRotatef(V_DEG(a), u[0], u[1], u[2]);
+                glLightfv(GL_LIGHT2, GL_POSITION, light_p);
                 goal_draw(rend, base->zv[i].p, base->zv[i].r, gd->goal_k, t);
             }
             glPopMatrix();
         }
+    }
 }
 
 static void game_draw_jumps(struct s_rend *rend,
@@ -196,7 +205,13 @@ static void game_draw_jumps(struct s_rend *rend,
     const struct s_vary *vary = &gd->vary;
 
     float jump_p[3], jump_e[4], u[3], a;
+    GLfloat light_p[4];
     int i;
+
+    light_p[0] = cosf(t);
+    light_p[1] = 0.0f;
+    light_p[2] = sinf(t);
+    light_p[3] = 0.0f;
 
     for (i = 0; i < base->jc; i++)
     {
@@ -209,6 +224,7 @@ static void game_draw_jumps(struct s_rend *rend,
         {
             glTranslatef(jump_p[0], jump_p[1], jump_p[2]);
             glRotatef(V_DEG(a), u[0], u[1], u[2]);
+            glLightfv(GL_LIGHT2, GL_POSITION, light_p);
             jump_draw(rend, base->jv[i].p, base->jv[i].r, 1.0f);
         }
         glPopMatrix();
@@ -245,25 +261,14 @@ static void game_refl_all(struct s_rend *rend, const struct game_draw *gd)
 
 /*---------------------------------------------------------------------------*/
 
-static void game_draw_light(const struct game_draw *gd, int d, float t)
+static void game_draw_light(const struct game_draw *gd, int d)
 {
-    GLfloat p[4];
-
     glPushMatrix();
     game_draw_tilt(gd, d);
 
     /* Configure the lighting. */
 
     light_conf();
-
-    /* Overrride light 2 position. */
-
-    p[0] = cosf(t);
-    p[1] = 0.0f;
-    p[2] = sinf(t);
-    p[3] = 0.0f;
-
-    glLightfv(GL_LIGHT2, GL_POSITION, p);
 
     /* Enable scene lights. */
 
@@ -547,7 +552,7 @@ void game_draw(struct game_draw *gd, int pose, float t)
                     {
                         glScalef(+1.0f, -1.0f, +1.0f);
 
-                        game_draw_light(gd, -1, t);
+                        game_draw_light(gd, -1);
 
                         game_draw_back(&rend, gd, pose,    -1, t);
                         game_draw_fore(&rend, gd, pose, U, -1, t);
@@ -562,7 +567,7 @@ void game_draw(struct game_draw *gd, int pose, float t)
 
             /* Ready the lights for foreground rendering. */
 
-            game_draw_light(gd, 1, t);
+            game_draw_light(gd, 1);
 
             /* When reflection is disabled, mirrors must be rendered opaque  */
             /* to prevent the background from showing.                       */
