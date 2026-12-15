@@ -249,6 +249,9 @@ static void game_draw_light(const struct game_draw *gd, int d, float t)
 {
     GLfloat p[4];
 
+    glPushMatrix();
+    game_draw_tilt(gd, d);
+
     /* Configure the lighting. */
 
     light_conf();
@@ -266,6 +269,8 @@ static void game_draw_light(const struct game_draw *gd, int d, float t)
 
     glEnable(GL_LIGHT0);
     glEnable(GL_LIGHT1);
+
+    glPopMatrix();
 }
 
 static void game_draw_back(struct s_rend *rend,
