@@ -101,10 +101,8 @@ enum
 
 static int title_action(int tok, int val)
 {
-    static const char keyphrase[] = "xyzzy";
-    static char queue[sizeof (keyphrase)] = "";
-
-    size_t queue_len = strlen(queue);
+    static const char cheatcode[] = "xyzzy";
+    static unsigned char cheatcode_hits = 0;
 
     audio_play(AUD_MENU, 1.0f);
 
@@ -131,27 +129,12 @@ static int title_action(int tok, int val)
         break;
     case GUI_CHAR:
 
-        /* Let the queue fill up. */
-
-        if (queue_len < sizeof (queue) - 1)
-        {
-            queue[queue_len]     = (char) val;
-            queue[queue_len + 1] = '\0';
-        }
-
-        /* Advance the queue before adding the new element. */
-
+        if ((char) val == cheatcode[cheatcode_hits])
+            cheatcode_hits++;
         else
-        {
-            int k;
+            cheatcode_hits = 0u;
 
-            for (k = 1; k < queue_len; k++)
-                queue[k - 1] = queue[k];
-
-            queue[queue_len - 1] = (char) val;
-        }
-
-        if (strcmp(queue, keyphrase) == 0)
+        if (cheatcode_hits >= MAXSTRLEN(cheatcode))
         {
             config_set_cheat();
             /*
