@@ -184,7 +184,7 @@ static const char *pick_motd_text(void)
 
 static int show_motd_text(void)
 {
-    return 1;
+    return 0;
 }
 
 static const float MOTD_DELAY = 2.4f;
