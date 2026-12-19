@@ -114,7 +114,7 @@ Use the in-game addon screen to browse,  download  and  manage  addons
 created by the Neverball community. These addons are  downloaded  into
 the `Downloads` folder within the user folder.
 
-Sometimes Neverball addons are distributed as `.xip` files.  A  zipped
+Sometimes Neverball addons are distributed as `.zip` files.  A  zipped
 addon can be installed by placing it in  the  user  folder.  Neverball
 will see the addon after a restart.
 
