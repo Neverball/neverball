@@ -75,32 +75,6 @@ make ENABLE_FETCH=curl
 
 - Dependency: libcurl: https://curl.se/libcurl
 
-### Tilt input devices
-
-Nintendo Wii Remote support on Linux:
-
-```shell
-make ENABLE_TILT=wii
-```
-
-- Dependencies: BlueZ (https://www.bluez.org), libwiimote (https://libwiimote.sourceforge.net)
-
-Hillcrest Labs Loop support:
-
-```shell
-make ENABLE_TILT=loop
-```
-
-- Dependencies: libusb-1.0 (http://libusb.org/wiki/Libusb1.0), libfreespace (https://github.com/hcrest/libfreespace)
-
-Leap Motion support on Linux:
-
-```shell
-make ENABLE_TILT=leapmotion
-```
-
-- Dependency: Leap Motion V2 SDK: https://developer.leapmotion.com
-
 ### Head-mounted display (HMD)
 
 OpenHMD support (including the Oculus Rift):

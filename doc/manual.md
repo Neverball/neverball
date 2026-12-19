@@ -387,44 +387,35 @@ responsive.\
     To disable  it, set  aniso to 0.  If  you have  weak hardware,
     this feature won't do anything.
 
-* `joystick 1`
+* `joystick_axis_x0 0`\
+`joystick_axis_y0 1`
 
-    This key  enables joystick control.  0  is off, 1  is on.  The
-    game may still be controlled with the mouse even while gamepad
-    control  is enabled.   However,  random noise  from an  analog
-    controller at rest can disrupt normal mouse input.
+    Maps device axes to Neverball stick 0 (left stick).
 
-* `joystick_axis_x 0`
+* `joystick_axis_x1 3`\
+`joystick_axis_y1 4`
 
-    Joystick horizontal axis number
+    Maps device axes to Neverball stick 1 (right stick).
 
-* `joystick_axis_y 1`
+* `joystick_axis_x0_invert 0`\
+`joystick_axis_y0_invert 0`\
+`joystick_axis_x1_invert 0`\
+`joystick_axis_y1_invert 0`
 
-    Joystick vertical axis number
+    Inverts a stick axis when set to `1`.
 
-* `joystick_axis_u 2`
+* `joystick_button_a 0`\
+`joystick_button_b 1`\
+`joystick_button_x 2`\
+`joystick_button_y 3`\
+`joystick_button_l1 4`\
+`joystick_button_r1 5`\
+`joystick_button_l2 -1`\
+`joystick_button_r2 -1`\
+`joystick_button_select 6`\
+`joystick_button_start 7`
 
-    Joystick axis number for view rotation control
-
-* `joystick_button_a 0`
-
-    Joystick menu select button
-
-* `joystick_button_b 1`
-
-    Joystick menu cancel button
-
-* `joystick_button_r 2`
-
-    Joystick counter-clockwise camera rotation button
-
-* `joystick_button_l 3`
-
-    Joystick clockwise camera rotation button
-
-* `joystick_button_exit 4`
-
-    Joystick exit button
+    Maps device buttons to Neverball buttons.
 
 * `wiimote_addr`
 
@@ -435,8 +426,25 @@ responsive.\
 
 ## Wiimote Support
 
+Neverball has not one, but two ways to enable Wiimote support. Pick your poison!
+
+### `make ENABLE_TILT=wii`
+
+> [!WARNING]
+> This section documents the original Neverball Wii tilt driver written by @rlk
+> (in 2008). It is unlikely that it works and you should try
+> `ENABLE_TILT=wiiuse` instead.
+
 For information  on how to build  the game with Wiimote  support under
 Linux, see instructions in the file INSTALL in the source archive.
+
+To build this, you likely need these:
+
+Lib        | URL
+-----------|----
+BlueZ      | https://www.bluez.org
+libwiimote | https://libwiimote.sourceforge.net
+
 
 To use it, first make sure you've set up all the Bluetooth mumbo-jumbo
 in your kernel  and what-not.  Once this is done,  you'll need to find
@@ -468,12 +476,58 @@ filtering is applied to the input.   For this reason, the controls may
 feel sluggish.  This might improve with  an IR sensor bar, but has not
 been tested.
 
+### `make ENABLE_TILT=wiiuse`
+
+> [!INFO]
+> This tilt driver was contributed by @nicolaschaufette in 2020 (see
+> https://github.com/Neverball/neverball/pull/201), so it likely
+> works better than `ENABLE_TILT=wii`.
+
+You'll likely need this to compile the driver:
+
+Lib | URL
+----|----
+wiiuse | https://github.com/wiiuse/wiiuse
+
+Here are the `neverballrc` options recognized by the tilt driver:
+
+* `wiimote_pitch_sensitivity 100`\
+`wiimote_roll_sensitivity 100`
+
+    Set to higher than `100` to increase sensitivity, and lower than `100` to
+    decrease it.
+
+* `wiimote_invert_pitch 0`\
+`wiimote_invert_roll 0`
+
+    Invert an axis.
+
+* `wiimote_smooth_alpha 50`
+
+    A smoothing factor passed to the Wiiuse library to reduce jitter.
+
+* `wiimote_hold_sideways 0`
+
+    Set this to `1` to remap controls for a sideways orientation.
 
 ## Hillcrest Labs Loop Support
 
-For  information on how  to build  the game  with Hillcrest  Labs Loop
-support on all platforms, see  instructions in the file INSTALL in the
-source archive.
+> [!WARNING]
+> It appears that he Loop Pointer device was discontinued around 2019. Nobody
+> knows if anything said here still applies.
+
+To build:
+
+```shell
+make ENABLE_TILT=loop
+```
+
+Dependencies:
+
+Lib | URL
+----|----
+libusb-1.0 | http://libusb.org/wiki/Libusb1.0
+libfreespace | https://github.com/hcrest/libfreespace
 
 To use a loop  to control the game, it must be  plugged in at startup.
 If  the  loop  is  plugged  in,  it will  be  chosen  as  the  default
@@ -486,3 +540,19 @@ normal.
 When  not in game  mode, the  loop will  act like  a mouse  to control
 menus.  When the  game is playing, the left  and right buttons control
 the camera and the middle button will bring up a pause menu.
+
+## Leap Motion Support
+
+> [!WARNING]
+> Neverball has this tilt driver, but be aware that the device was discontinued,
+> the company no longer exists and the links are dead.
+
+Leap Motion support on Linux:
+
+```shell
+make ENABLE_TILT=leapmotion
+```
+
+Lib | URL
+----|----
+Leap Motion V2 SDK | https://developer.leapmotion.com
