@@ -162,7 +162,7 @@ A coin.  This entity exists for backward compatibility; item_coin is preferable.
 </point>
 
 
-<point name="misc_model" color="1 0.5 0.25" model="model" box="-8 -8 -8 8 8 8">
+<point name="misc_model" color="1 0.5 0.25" model="{'path': model}" box="-8 -8 -8 8 8 8">
 Imports an arbitrary polygonal model into a level.  It may be used to increase the visual detail of a level without increasing the physical detail.  Arbitrary normal vectors are allowed, so the misc_model entity can be used to produce smoothly shaded curves.
 
 misc_model entities define visible geometry, but not physical geometry.  So, if the ball is to bounce off of a misc_model entity, the entity should be placed within one or more invisible structural lumps.
