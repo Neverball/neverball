@@ -54,7 +54,6 @@ int CONFIG_MOUSE_CAMERA_3;
 int CONFIG_MOUSE_CAMERA_TOGGLE;
 int CONFIG_MOUSE_CAMERA_L;
 int CONFIG_MOUSE_CAMERA_R;
-int CONFIG_NICE;
 int CONFIG_FPS;
 int CONFIG_SOUND_VOLUME;
 int CONFIG_MUSIC_VOLUME;
@@ -186,7 +185,6 @@ static struct
     { &CONFIG_MOUSE_CAMERA_L,      "mouse_camera_l",      SDL_BUTTON_LEFT },
     { &CONFIG_MOUSE_CAMERA_R,      "mouse_camera_r",      SDL_BUTTON_RIGHT },
 
-    { &CONFIG_NICE,         "nice",         0 },
     { &CONFIG_FPS,          "fps",          0 },
     { &CONFIG_SOUND_VOLUME, "sound_volume", 10 },
     { &CONFIG_MUSIC_VOLUME, "music_volume", 6 },

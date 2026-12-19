@@ -335,16 +335,6 @@ screen. Other meaningful keys and their default values follow.
     This key enables an on-screen frames-per-second counter. Press
     F9 to toggle this flag in-game.
 
-* `nice 0`
-
-    This  key  enables  a  delay  function  after  each  frame  is
-    rendered, forcing a context  switch and ensuring that the game
-    does not utilize 100% of the CPU.  0 is off, 1 is on.
-
-    If the  frame rate is not  fast enough for you,  or you simply
-    want to  test the  performance of the  game on  your hardware,
-    disable it.
-
 * `ball_file ball/basic-ball/basic-ball`
 
     This key determines the model used for the ball.
