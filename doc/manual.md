@@ -513,8 +513,9 @@ Here are the `neverballrc` options recognized by the tilt driver:
 ## Hillcrest Labs Loop Support
 
 > [!WARNING]
-> It appears that he Loop Pointer device was discontinued around 2019. Nobody
-> knows if anything said here still applies.
+> This driver was contributed around 2010 by rotajota. It appears that the Loop
+> Pointer device was discontinued around 2019. Nobody knows if anything said
+> here still applies.
 
 To build:
 
@@ -544,8 +545,9 @@ the camera and the middle button will bring up a pause menu.
 ## Leap Motion Support
 
 > [!WARNING]
-> Neverball has this tilt driver, but be aware that the device was discontinued,
-> the company no longer exists and the links are dead.
+> This driver was contributed by @libcg (see
+> https://github.com/Neverball/neverball/pull/92). Be aware that the device
+> was discontinued, the company no longer exists and the links are dead.
 
 Leap Motion support on Linux:
 
