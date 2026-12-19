@@ -25,46 +25,66 @@ Swipe the left side of the screen to tilt the floor. Swipe  the  right
 side of the screen to rotate the camera.  You  can  switch  the  touch
 control scheme in the in-game Options.
 
+## Mouse Controls
 
-## Keyboard Shortcuts
+Button | Option | Action
+-------|--------|-------
+Left  | `mouse_camera_l` | Rotate the view left
+Right | `mouse_camera_r` | Rotate the view right
+Middle | `mouse_camera_toggle` | Toggle between camera 1 and camera 3
+unassigned | `mouse_camera_1` | Chase Camera
+unassigned | `mouse_camera_2` | Lazy Camera
+unassigned | `mouse_camera_3` | Manual Camera
 
-The following keyboard controls are defined by default; most  of  them
-can be changed in the `neverballrc` configuration file.
+Holding down  both  view  rotation  buttons  freezes  camera  rotation
+similar to the Manual Camera.
 
-   Key   | Action
-   ------|-------
-   Esc   | Pause and resume / Exit
-   Shift | Fast camera rotation
-   1     | Chase Camera
-   2     | Lazy Camera 
-   3     | Manual Camera 
-   F9    | Toggle frame counter 
-   F10   | Hide HUD 
-   F12   | Snap a screenshot 
-   Up    | Tilt the floor forward 
-   Down  | Tilt the floor backward 
-   Left  | Tilt the floor left 
-   Right | Tilt the floor right 
-   D     | Rotate the view right 
-   S     | Rotate the view left 
-   R     | Restart the current level                
-   Tab   | Cycle through highscores in the score table
+## Keyboard Controls
+
+The following keyboard controls are defined by default; some  of  them
+can be reassigned viaß the `neverballrc` config file.
+
+Key   | Option | Action
+------|--------|-------
+Esc   | | Pause and resume / Exit
+Space | | Web: pause and resume
+Enter | | Perform selected action
+1     | `key_camera_1` | Chase Camera
+2     | `key_camera_2` | Lazy Camera
+3     | `key_camera_3` | Manual Camera
+E     | `key_camera_toggle` | Toggle between camera 1 and camera 3
+F5    | | Dev: toggle lookaround mode
+F6    | | Dev: toggle wireframe mode
+F7    | | Dev: reload lights and materials
+F8    | | Dev: snap level shots for an entire set
+F9    | | Toggle FPS counter
+F10   | | Hide HUD
+F11   | | Toggle fullscreen
+F12   | | Snap a screenshot
+Up    | `key_camera_forward` | Tilt the floor forward
+Down  | `key_camera_backward` | Tilt the floor backward
+Left  | `key_camera_left` | Tilt the floor left
+Right | `key_camera_right` | Tilt the floor right
+D     | `key_camera_r` | Rotate the view right
+S     | `key_camera_l` | Rotate the view left
+Shift | `key_rotate_fast` | Fast camera rotation
+R     | `key_restart` | Restart the current level
+Tab   | `key_score_next` | Cycle through highscores in the score table
+[     | | Previous page on paginated screens
+]     | | Next page on paginated screens
 
 ## Camera presets
 
 There are multiple configurable camera  presets.  The  three  default  camera
 behaviors are as follows:
 
-**Chase camera** (press `1`) stays behind the ball by  cueing  off  of
-the velocity of  the  ball.  It  is  very  responsive,  but  sometimes
-confusing.
+**Chase camera** stays behind the ball by cueing off of  the  velocity
+of thße ball. It is very responsive, but sometimes confusing.
 
-**Lazy camera** (press `2`) chases a point a  set  distance  from  the
-ball. It is seldom surprising, but at times  it  is  not  sufficiently
-responsive.
+**Lazy camera** chases a point a set distance from  the  ball.  It  is
+seldom surprising, but at times it is not sufficiently responsive.
 
-**Manual camera**  (press  `3`)  does  not  rotate  except  by  player
-command.
+**Manual camera** does not rotate except by player command.
 
 ## Level Progression
 
@@ -74,15 +94,15 @@ progressing  through  the  levels:  the  **Normal   mode**   and   the
 
 ### Normal Mode
 
-In Normal mode, select any unlocked level from the level to  play  it.
-Complete the level to unlock the next level in the sequence.
+In **Normal mode**, select any unlocked level from a level set to play
+it. Complete the level to unlock the next level in the sequence.
 
 ### Challenge Mode
 
-In Challenge mode, your goal is to complete all of the levels  in  the
-level set in one sitting. You always start from the  first  level  and
-have a limited number of balls. The game ends once the balls  run  out
-or all the levels have been completed.
+In **Challenge mode**, your goal is to complete all of the  levels  in
+the level set in one sitting. You always start from  the  first  level
+and have a limited number of balls. The game ends once the  balls  run
+out or all the levels have been completed.
 
 Collect coins to earn extra balls. A ball is awarded for 100 coins.
 
@@ -213,7 +233,7 @@ screen. Other meaningful keys and their default values follow.
     Controls how quickly the camera automatically rotates to align
     behind the direction the ball is moving (-1 disables auto-chase
     for manual rotation, 0 sets lazy tracking, 250 is standard).
-    
+
     `camera_N_torque`
 
     Determines how aggressively the camera follows velocity changes.
