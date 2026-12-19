@@ -7,90 +7,135 @@ Collect coins to unlock the exit  and earn extra balls.  Red coins are
 worth 5.  Blue coins are worth 10.  A ball is awarded for 100 coins.
 
 
-## Instructions
+## How to Play
 
-Click Play  to begin.   Mouse motion tilts  the floor.   Mouse buttons
-rotate the viewpoint.  The following  keyboard controls are defined by
-default; most  of them can  be changed  in a configuration  file.  See
-below for details.
+Click *Play* to begin.
+
+
+### On a Computer
+
+Mouse motion  tilts  the  floor.  Mouse  buttons  rotate  the  camera.
+
+Keyboard is also supported.
+
+
+### On a Touch Screen
+
+Swipe the left side of the screen to tilt the floor. Swipe  the  right
+side of the screen to rotate the camera.  You  can  switch  the  touch
+control scheme in the in-game Options.
+
+
+## Keyboard Shortcuts
+
+The following keyboard controls are defined by default; most  of  them
+can be changed in the `neverballrc` configuration file.
 
    Key   | Action
    ------|-------
-   ESC   | Pause and resume / Exit
-   SHIFT | Fast camera rotation
-   1     | Chase Camera (default) 
+   Esc   | Pause and resume / Exit
+   Shift | Fast camera rotation
+   1     | Chase Camera
    2     | Lazy Camera 
    3     | Manual Camera 
    F9    | Toggle frame counter 
    F10   | Hide HUD 
    F12   | Snap a screenshot 
-   UP    | Tilt the floor forward 
-   DOWN  | Tilt the floor backward 
-   LEFT  | Tilt the floor left 
-   RIGHT | Tilt the floor right 
+   Up    | Tilt the floor forward 
+   Down  | Tilt the floor backward 
+   Left  | Tilt the floor left 
+   Right | Tilt the floor right 
    D     | Rotate the view right 
    S     | Rotate the view left 
    R     | Restart the current level                
-   TAB   | Cycle through scores in high-score table
+   Tab   | Cycle through highscores in the score table
 
+## Camera presets
+
+There are multiple configurable camera  presets.  The  three  default  camera
+behaviors are as follows:
+
+**Chase camera** (press `1`) stays behind the ball by  cueing  off  of
+the velocity of  the  ball.  It  is  very  responsive,  but  sometimes
+confusing.
+
+**Lazy camera** (press `2`) chases a point a  set  distance  from  the
+ball. It is seldom surprising, but at times  it  is  not  sufficiently
+responsive.
+
+**Manual camera**  (press  `3`)  does  not  rotate  except  by  player
+command.
 
 ## Level Progression
 
-Neverball levels are  grouped in level sets. There are  two game modes
-or ways  of progressing through  the levels:  the Normal mode  and the
-Challenge mode.
+Levels are grouped in level sets. There are two game modes or ways  of
+progressing  through  the  levels:  the  **Normal   mode**   and   the
+**Challenge mode**.
 
-In  Normal  mode,   no  track  of  lives  or  balls   is  kept.   Each
-unlocked/completed level is immediately  accessible and can be retried
-and restarted at any point.
+### Normal Mode
 
-In Challenge mode,  the player is given a limited  number of balls and
-attempts to  complete all  of the  levels in  turn, starting  with the
-first level.   The game  ends once  the balls  run out  or the  set is
-completed.  A set score is recorded upon completion.  Levels cannot be
-restarted freely.
+In Normal mode, select any unlocked level from the level to  play  it.
+Complete the level to unlock the next level in the sequence.
 
-A set may contain a number of bonus levels.  Bonus levels are unlocked
-by playing Challenge mode and completing  all of the levels leading up
-to  each bonus  level.   After  unlocking a  bonus  level, it  becomes
-playable in Normal mode.
+### Challenge Mode
+
+In Challenge mode, your goal is to complete all of the levels  in  the
+level set in one sitting. You always start from the  first  level  and
+have a limited number of balls. The game ends once the balls  run  out
+or all the levels have been completed.
+
+Collect coins to earn extra balls. A ball is awarded for 100 coins.
+
+A level set score is recorded upon completion.
+
+### Bonus Levels
+
+A set may contain a number of bonus levels. Bonus levels are  unlocked
+by playing **Challenge mode** and completing the levels that  lead  up
+to the bonus level. The bonus level itself is skipped  (not  playable)
+in **Challenge mode**. After  unlocking  a  bonus  level,  it  becomes
+playable in **Normal mode**.
 
 
-## User Data Files
+## User Folder
 
-Neverball  creates a  directory in  which it  stores user  data files.
-These  files include  addons, screenshots,  high scores,  replays, and
-configurations.
+Neverball creates a folder on your system. This  folder  contains  the
+`neverballrc` config file, your replays, addons, screenshots, and high
+scores.
 
-Under Unix,  Linux, and OSX  this directory is called  ".neverball" (a
-hidden folder) and is created in the user's home directory.
+Under Unix, Linux, and macOS this  folder  is  created  in  your  home
+directory at `~/.neverball`.
 
-Under Windows it is created in "Documents\My Games\Neverball".
-
+Under Windows it is created at `Documents\My Games\Neverball`.
 
 ## Addons
 
-Additional Neverball content is usually distributed as a ZIP or PK3 (a
-renamed ZIP) file.   A properly packaged ZIP file can  be installed by
-dropping it into  the user data directory.  After a  restart, the game
-will automatically use the new content.
+Use the in-game addon screen to browse,  download  and  manage  addons
+created by the Neverball community. These addons are  downloaded  into
+the `Downloads` folder within the user folder.
 
+Sometimes Neverball addons are distributed as `.xip` files.  A  zipped
+addon can be installed by placing it in  the  user  folder.  Neverball
+will see the addon after a restart.
+
+> [!NOTE]
+> Do not place the addon in the `Downloads` folder.
 
 ## Screenshots
 
-Screenshots taken in-game with the F12 key are stored in PNG format in
-the user data directory.
+Screenshots taken in-game with the `F12` key are stored in PNG  format
+in the user folder.
 
 
 ## High Scores
 
 The top  three fastest  times through each  level, the top  three coin
 scores  and the top  three fastest  unlock scores  for each  level are
-stored in the Scores directory within user data directory.
+stored in the `Scores` folder within the user folder.
 
 The top three  fastest times and most coins scores  for each level set
 are also stored.  To achieve a set score, the player must play through
-all levels of a set in Challenge mode.
+all levels of a set in **Challenge mode**.
 
 The total set time will  include time spent during both successful and
 unsuccessful level plays, thus  time-outs and fall-outs  count against
@@ -99,48 +144,49 @@ the total time.
 
 ## Replays
 
-Neverball  includes a  mechanism for  recording and  replaying levels.
-The player may enter  a name for each replay at the  end of the level.
-By default, the most recent unsaved  level will be saved to the replay
-file named "Last.nbr".
+Click *Save Replay* on the level end screen to save a replay  of  your
+run. Your most recent run is automatically  saved  to  a  replay  file
+named `Last`. Saving a replay renames the `Last` replay to your chosen
+name.
 
-Replay files are stored in the  Replays directory within the user data
-directory.  They may be copied freely.   To view a replay, simply open
-it with the Neverball executable. You  can also move it to the Replays
-directory and it will appear in the Replay menu in-game.
+Replay files are stored  in  the  `Replays`  folder  within  the  user
+folder. They may be copied freely. To view a downloaded replay, simply
+open it with Neverball. You may also place it in the `Replays`  folder
+and it will appear in the in-game *Replay* screen.
 
 
 ## Configuration
 
-Game  settings are stored  in the  file neverballrc  in the  user data
-directory.  This file is created  when the game exits.  It consists of
-key /  value pairs.  Some of  these values are  configurable using the
-in-game  options  screen.  Other  meaningful  keys  and their  default
-values follow.
+Game settings are stored in the file `neverballrc` in the user folder.
+This file is created when the game exits. It consists of key  /  value
+pairs. Some of these values are configurable using the in-game Options
+screen. Other meaningful keys and their default values follow.
 
 * `width 800`\
-`height 600`\
-\
-These keys determine the effective display resolution.  If for any reason  the resolution you're looking  for isn't available in the in-game settings, you can modify these values instead.
+`height 600`
 
-* `fullscreen 0`\
-\
-This key determines whether or not the application starts full screen.
+    These keys determine the effective display resolution. If for  any
+    reason the resolution you're looking for isn't  available  in  the
+    in-game Options, you can modify these values instead.
 
-* `display 0`\
-\
-Selects on which display the game window is placed.
+* `fullscreen 0`
 
-* `mouse_sense 300`\
-\
-This  key controls  mouse  sensitivity.  The  value gives  the
-number of screen pixels the  mouse pointer must move to rotate
-the floor  through its entire  range.  A smaller  number means
-more sensitive.
+    Set to `1` to start the game in fullscreen.
 
-* `mouse_invert 0`\
-\
-This key inverts the vertical mouse axis if set to 1.
+* `display 0`
+
+    Selects on which display the game window is placed.
+
+* `mouse_sense 300`
+
+    This  key controls  mouse  sensitivity.  The  value gives  the
+    number of screen pixels the  mouse pointer must move to rotate
+    the floor  through its entire  range.  A smaller  number means
+    more sensitive.
+
+* `mouse_invert 0`
+
+    This key inverts the vertical mouse axis if set to 1.
 
 * `key_camera_1      1`\
 `key_camera_2      2`\
@@ -148,21 +194,10 @@ This key inverts the vertical mouse axis if set to 1.
 `key_camera_l      s`\
 `key_camera_r      d`\
 `key_camera_toggle e`\
-\
-These keys  define keyboard mappings for  camera selection and
-rotation.  The three camera behaviors are as follows:\
-\
-1 - Chase  camera stays behind  the ball by cueing  off of the
-velocity of the  ball.  It is very  responsive,  but sometimes
-confusing.\
-\
-2 - Lazy  camera chases a point a set  distance from the ball.
-It is seldom  surprising, but at times it  is not sufficiently
-responsive.\
-\
-3 - Manual camera  does not rotate  except by  player command.\
-\
-`key_camera_toggle` toggles camera behaviour between 1 and 3.
+
+    These keys define keyboard mappings for camera selection and rotation.
+
+    `key_camera_toggle` toggles camera behaviour between 1 and 3.
 
 * `camera_N_speed`\
 `camera_N_torque`\
@@ -434,9 +469,6 @@ Neverball has not one, but two ways to enable Wiimote support. Pick your poison!
 > This section documents the original Neverball Wii tilt driver written by @rlk
 > (in 2008). It is unlikely that it works and you should try
 > `ENABLE_TILT=wiiuse` instead.
-
-For information  on how to build  the game with Wiimote  support under
-Linux, see instructions in the file INSTALL in the source archive.
 
 To build this, you likely need these:
 
