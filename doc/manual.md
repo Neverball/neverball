@@ -478,7 +478,7 @@ been tested.
 
 ### `make ENABLE_TILT=wiiuse`
 
-> [!INFO]
+> [!NOTE]
 > This tilt driver was contributed by @nicolaschaufette in 2020 (see
 > https://github.com/Neverball/neverball/pull/201), so it likely
 > works better than `ENABLE_TILT=wii`.
