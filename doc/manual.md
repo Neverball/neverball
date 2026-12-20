@@ -25,6 +25,17 @@ Swipe the left side of the screen to tilt the floor. Swipe  the  right
 side of the screen to rotate the camera.  You  can  switch  the  touch
 control scheme in the in-game *Options*.
 
+## User Folder
+
+Neverball creates a folder on your system. This  folder  contains  the
+`neverballrc` config file, your replays, addons, screenshots, and high
+scores.
+
+Under Unix, Linux, and macOS this  folder  is  created  in  your  home
+directory at `~/.neverball`.
+
+Under Windows it is created at `Documents\My Games\Neverball`.
+
 ## Mouse Controls
 
 These are the default mouse controls. Some of these  are  reassignable
@@ -136,13 +147,13 @@ game:
 
     Maps device buttons to Neverball buttons.
 
-## Camera presets
+## Camera Presets
 
 There are multiple configurable camera  presets.  The  three  default  camera
 behaviors are as follows:
 
 **Chase camera** stays behind the ball by cueing off of  the  velocity
-of thße ball. It is very responsive, but sometimes confusing.
+of the ball. It is very responsive, but sometimes confusing.
 
 **Lazy camera** chases a point a set distance from  the  ball.  It  is
 seldom surprising, but at times it is not sufficiently responsive.
@@ -179,17 +190,6 @@ to the bonus level. The bonus level itself is skipped  (not  playable)
 in **Challenge Mode**. After  unlocking  a  bonus  level,  it  becomes
 playable in **Normal Mode**.
 
-
-## User Folder
-
-Neverball creates a folder on your system. This  folder  contains  the
-`neverballrc` config file, your replays, addons, screenshots, and high
-scores.
-
-Under Unix, Linux, and macOS this  folder  is  created  in  your  home
-directory at `~/.neverball`.
-
-Under Windows it is created at `Documents\My Games\Neverball`.
 
 ## Addons
 
