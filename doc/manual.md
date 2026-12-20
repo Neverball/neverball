@@ -23,26 +23,48 @@ Keyboard is also supported.
 
 Swipe the left side of the screen to tilt the floor. Swipe  the  right
 side of the screen to rotate the camera.  You  can  switch  the  touch
-control scheme in the in-game Options.
+control scheme in the in-game *Options*.
 
 ## Mouse Controls
+
+These are the default mouse controls. Some of these  are  reassignable
+via the `neverballrc` config file.
 
 Button | Option | Action
 -------|--------|-------
 Left  | `mouse_camera_l` | Rotate the view left
 Right | `mouse_camera_r` | Rotate the view right
 Middle | `mouse_camera_toggle` | Toggle between camera 1 and camera 3
-unassigned | `mouse_camera_1` | Chase Camera
-unassigned | `mouse_camera_2` | Lazy Camera
-unassigned | `mouse_camera_3` | Manual Camera
+none | `mouse_camera_1` | Chase Camera
+none | `mouse_camera_2` | Lazy Camera
+none | `mouse_camera_3` | Manual Camera
+
+Accepted values for the button mappings are: `none` (for no  mapping),
+`left`, `right`, `middle` or a numeric mouse button index.
 
 Holding down  both  view  rotation  buttons  freezes  camera  rotation
-similar to the Manual Camera.
+similar to the **Manual Camera**.
+
+Other options that apply to mouse controls:
+
+* `mouse_sense 300`
+
+    This key corresponds  to  *Mouse  Sensitivity*  in  the  *Options*
+    screen.
+
+    This key controls mouse (and touch) sensitivity. The  value  gives
+    the number of screen pixels the pointer must move  to  rotate  the
+    floor through its  entire  range.  A  smaller  number  means  more
+    sensitive.
+
+* `mouse_invert 0`
+
+    This key inverts the vertical mouse axis if set to `1`.
 
 ## Keyboard Controls
 
 The following keyboard controls are defined by default; some  of  them
-can be reassigned viaß the `neverballrc` config file.
+can be reassigned via the `neverballrc` config file.
 
 Key   | Option | Action
 ------|--------|-------
@@ -57,7 +79,7 @@ F5    | | Dev: toggle lookaround mode
 F6    | | Dev: toggle wireframe mode
 F7    | | Dev: reload lights and materials
 F8    | | Dev: snap level shots for an entire set
-F9    | | Toggle FPS counter
+F9    | `fps` | Toggle FPS counter
 F10   | | Hide HUD
 F11   | | Toggle fullscreen
 F12   | | Snap a screenshot
@@ -72,6 +94,47 @@ R     | `key_restart` | Restart the current level
 Tab   | `key_score_next` | Cycle through highscores in the score table
 [     | | Previous page on paginated screens
 ]     | | Next page on paginated screens
+
+## Gamepad controls
+
+Full game controller support with hotplug detection is  available  out
+of the box on all platforms, including on build/platform  combos  such
+as on the web version running on a mobile device. Axis/button mappings
+are reassignable via the in-game *Options* -> *Controls* ->  *Gamepad*
+screen.
+
+Here are the joystick-related `neverballrc` options recognized by  the
+game:
+
+* `joystick_axis_x0 0`\
+`joystick_axis_y0 1`
+
+    Maps device axes to Neverball stick 0 (left stick).
+
+* `joystick_axis_x1 3`\
+`joystick_axis_y1 4`
+
+    Maps device axes to Neverball stick 1 (right stick).
+
+* `joystick_axis_x0_invert 0`\
+`joystick_axis_y0_invert 0`\
+`joystick_axis_x1_invert 0`\
+`joystick_axis_y1_invert 0`
+
+    Inverts a stick axis when set to `1`.
+
+* `joystick_button_a 0`\
+`joystick_button_b 1`\
+`joystick_button_x 2`\
+`joystick_button_y 3`\
+`joystick_button_l1 4`\
+`joystick_button_r1 5`\
+`joystick_button_l2 -1`\
+`joystick_button_r2 -1`\
+`joystick_button_select 6`\
+`joystick_button_start 7`
+
+    Maps device buttons to Neverball buttons.
 
 ## Camera presets
 
@@ -88,18 +151,18 @@ seldom surprising, but at times it is not sufficiently responsive.
 
 ## Level Progression
 
-Levels are grouped in level sets. There are two game modes or ways  of
-progressing  through  the  levels:  the  **Normal   mode**   and   the
+Levels are organized into level sets. There are two game modes or ways
+of progressing  through  the  levels:  the  **Normal  mode**  and  the
 **Challenge mode**.
 
 ### Normal Mode
 
-In **Normal mode**, select any unlocked level from a level set to play
+In **Normal Mode**, select any unlocked level from a level set to play
 it. Complete the level to unlock the next level in the sequence.
 
 ### Challenge Mode
 
-In **Challenge mode**, your goal is to complete all of the  levels  in
+In **Challenge Mode**, your goal is to complete all of the  levels  in
 the level set in one sitting. You always start from  the  first  level
 and have a limited number of balls. The game ends once the  balls  run
 out or all the levels have been completed.
@@ -111,10 +174,10 @@ A level set score is recorded upon completion.
 ### Bonus Levels
 
 A set may contain a number of bonus levels. Bonus levels are  unlocked
-by playing **Challenge mode** and completing the levels that  lead  up
+by playing **Challenge Mode** and completing the levels that  lead  up
 to the bonus level. The bonus level itself is skipped  (not  playable)
-in **Challenge mode**. After  unlocking  a  bonus  level,  it  becomes
-playable in **Normal mode**.
+in **Challenge Mode**. After  unlocking  a  bonus  level,  it  becomes
+playable in **Normal Mode**.
 
 
 ## User Folder
@@ -144,7 +207,7 @@ will see the addon after a restart.
 ## Screenshots
 
 Screenshots taken in-game with the `F12` key are stored in PNG  format
-in the user folder.
+in the user folder under `Screenshots`.
 
 
 ## High Scores
@@ -178,46 +241,37 @@ and it will appear in the in-game *Replay* screen.
 ## Configuration
 
 Game settings are stored in the file `neverballrc` in the user folder.
-This file is created when the game exits. It consists of key  /  value
-pairs. Some of these values are configurable using the in-game Options
-screen. Other meaningful keys and their default values follow.
+This file is created when the game exits.  It  consists  of  key-value
+pairs. Some  of  these  values  are  configurable  using  the  in-game
+*Options* screen. Other  meaningful  keys  and  their  default  values
+follow.
 
 * `width 800`\
 `height 600`
 
     These keys determine the effective display resolution. If for  any
     reason the resolution you're looking for isn't  available  in  the
-    in-game Options, you can modify these values instead.
+    in-game *Options*, you can modify these values instead.
+
+    The game will listen for window resize  events  and  update  these
+    values to match.
+
+    These keys correspond to *Resolution* in the *Options* screen.
 
 * `fullscreen 0`
 
     Set to `1` to start the game in fullscreen.
 
+    This key corresponds to *Fullscreen* in the *Options* screen.
+
 * `display 0`
 
-    Selects on which display the game window is placed.
+    Selects on which display/monitor the game window is placed.
 
-* `mouse_sense 300`
+    The game will listen for display change  events  and  update  this
+    value to match.
 
-    This  key controls  mouse  sensitivity.  The  value gives  the
-    number of screen pixels the  mouse pointer must move to rotate
-    the floor  through its entire  range.  A smaller  number means
-    more sensitive.
-
-* `mouse_invert 0`
-
-    This key inverts the vertical mouse axis if set to 1.
-
-* `key_camera_1      1`\
-`key_camera_2      2`\
-`key_camera_3      3`\
-`key_camera_l      s`\
-`key_camera_r      d`\
-`key_camera_toggle e`\
-
-    These keys define keyboard mappings for camera selection and rotation.
-
-    `key_camera_toggle` toggles camera behaviour between 1 and 3.
+    This key corresponds to *Display* in the *Options* screen.
 
 * `camera_N_speed`\
 `camera_N_torque`\
@@ -228,39 +282,39 @@ screen. Other meaningful keys and their default values follow.
     These options configure physics and behavior parameters per camera
     slot N (for camera 1, 2, or 3):
 
-    `camera_N_speed`
+    * `camera_N_speed`
 
-    Controls how quickly the camera automatically rotates to align
-    behind the direction the ball is moving (-1 disables auto-chase
-    for manual rotation, 0 sets lazy tracking, 250 is standard).
+        Controls how quickly the camera automatically rotates to align
+        behind the direction the ball is moving (-1 disables auto-chase
+        for manual rotation, 0 sets lazy tracking, 250 is standard).
 
-    `camera_N_torque`
+    * `camera_N_torque`
 
-    Determines how aggressively the camera follows velocity changes.
-    Set to 1 for classic torque where higher ball speeds pull the
-    camera faster for hyper-responsive tracking, or 0 for uniform
-    tracking speed regardless of ball velocity.
+        Determines how aggressively the camera follows velocity changes.
+        Set to 1 for classic torque where higher ball speeds pull the
+        camera faster for hyper-responsive tracking, or 0 for uniform
+        tracking speed regardless of ball velocity.
 
-    `camera_N_free_rotate`
+    * `camera_N_free_rotate`
 
-    Controls automatic tracking during manual rotation. Set to 1 to
-    allow free manual rotation (pausing auto-chasing while turning
-    using keys or mouse buttons), or 0 to keep auto-chase pulling
-    continuously while rotating.
+        Controls automatic tracking during manual rotation. Set to 1 to
+        allow free manual rotation (pausing auto-chasing while turning
+        using keys or mouse buttons), or 0 to keep auto-chase pulling
+        continuously while rotating.
 
-    `camera_N_velocity_xz`
+    * `camera_N_velocity_xz`
 
-    Controls whether camera tracking flattens the velocity vector.
-    Set to 1 to track velocity strictly on the horizontal XZ ground plane
-    (setting vy = 0), or 0 to track full 3D velocity vectors (allowing
-    vertical jumps and falls to tilt the camera along 1.4.0 classic flight paths).
+        Controls whether camera tracking flattens the velocity vector.
+        Set to 1 to track velocity strictly on the horizontal XZ ground plane
+        (setting vy = 0), or 0 to track full 3D velocity vectors (allowing
+        vertical jumps and falls to tilt the camera along 1.4.0 classic flight paths).
 
-    `camera_N_rotate_max`
+    * `camera_N_rotate_max`
 
-    Controls how fast manual camera rotation speeds up when rolling
-    at high speeds. Set to 150 (the default) so rotation speeds up
-    smoothly when the ball moves fast, or 100 to keep manual rotation
-    at a steady, fixed speed regardless of how fast the ball rolls.
+        Controls how fast manual camera rotation speeds up when rolling
+        at high speeds. Set to 150 (the default) so rotation speeds up
+        smoothly when the ball moves fast, or 100 to keep manual rotation
+        at a steady, fixed speed regardless of how fast the ball rolls.
 
     **Historical camera presets**
 
@@ -282,36 +336,6 @@ screen. Other meaningful keys and their default values follow.
     camera_1_velocity_xz 1
     camera_1_rotate_max  100
     ```
-
-* `mouse_camera_1      none`\
-`mouse_camera_2      none`\
-`mouse_camera_3      none`\
-`mouse_camera_l      left`\
-`mouse_camera_r      right`\
-`mouse_camera_toggle middle`
-
-    These   keys  match   the  respective   key_camera_*  options.
-    Accepted values are: "none" (for no mapping), "left", "right",
-    "middle" or a numeric mouse button index.
-
-* `key_forward  up`\
-`key_backward down`\
-`key_left     left`\
-`key_right    right`
-
-    These keys define keyboard mappings for tilt control.
-
-* `key_restart r`
-
-    This key defines a keyboard  mapping for a mid-game restart of
-    the  current  level.   Handy  when  trying  to  record  a  new
-    high-score, this function isn't available in challenge mode.
-
-* `key_score_next tab`
-
-    This key  defines a keyboard mapping for  cycling through Most
-    Coins / Best Times /  Fast Unlock score tabs in the high-score
-    board.
 
 * `view_fov 50`\
 `view_dp  75`\
@@ -349,11 +373,6 @@ screen. Other meaningful keys and their default values follow.
     need to swipe across to reach rotate_slow rotation speed. E.g.,
     a value of 16 means 1/16  of  screen.  You can swipe farther to
     reach the rotate_fast rotation speed.
-
-* `fps 0`
-
-    This key enables an on-screen frames-per-second counter. Press
-    F9 to toggle this flag in-game.
 
 * `ball_file ball/basic-ball/basic-ball`
 
@@ -395,12 +414,12 @@ screen. Other meaningful keys and their default values follow.
 * `stereo 0`
 
     This key  enables quad-buffered stereo viewing  for those with
-    the hardware to support it.  1 is on, 0 is off.
+    the hardware to support it.  `1` is on, `0` is off.
 
 * `vsync 1`
 
-    This key controls vertical  blanking synchronization.  1 is on
-    (and is the default), 0 is off.
+    This key controls vertical blanking synchronization.  `1`  is  on,
+    `0` is off.
 
 * `multisample 0`
 
@@ -409,6 +428,8 @@ screen. Other meaningful keys and their default values follow.
     the game  will search for  the highest level  of multisampling
     supported by  your hardware.  (The best  value eventually gets
     written to the config file.)
+
+    This key corresponds to *Antialiasing* in the *Options* screen.
 
 * `mipmap 1`\
 `aniso  8`
@@ -420,7 +441,7 @@ screen. Other meaningful keys and their default values follow.
     video  memory, and  are referenced  when a  texture is  viewed
     from  a distance.   This  improves video  cache coherence  and
     eliminates texture  "swimming" on detailed textures  when seen
-    from afar.  To disable mipmapping, set mipmap to 0.
+    from afar.  To disable mipmapping, set mipmap to `0`.
 
     Related to mipmapping is anisotropic filtering.  "Anisotropic"
     basically means "not the same from all directions".  It refers
@@ -432,53 +453,17 @@ screen. Other meaningful keys and their default values follow.
     To disable  it, set  aniso to 0.  If  you have  weak hardware,
     this feature won't do anything.
 
-* `joystick_axis_x0 0`\
-`joystick_axis_y0 1`
-
-    Maps device axes to Neverball stick 0 (left stick).
-
-* `joystick_axis_x1 3`\
-`joystick_axis_y1 4`
-
-    Maps device axes to Neverball stick 1 (right stick).
-
-* `joystick_axis_x0_invert 0`\
-`joystick_axis_y0_invert 0`\
-`joystick_axis_x1_invert 0`\
-`joystick_axis_y1_invert 0`
-
-    Inverts a stick axis when set to `1`.
-
-* `joystick_button_a 0`\
-`joystick_button_b 1`\
-`joystick_button_x 2`\
-`joystick_button_y 3`\
-`joystick_button_l1 4`\
-`joystick_button_r1 5`\
-`joystick_button_l2 -1`\
-`joystick_button_r2 -1`\
-`joystick_button_select 6`\
-`joystick_button_start 7`
-
-    Maps device buttons to Neverball buttons.
-
-* `wiimote_addr`
-
-    This key  specifies the address  of your Nintendo  Wii Remote.
-    For more  information, see the  section on using  Wiimote with
-    Neverball.
-
-
 ## Wiimote Support
 
-Neverball has not one, but two ways to enable Wiimote support. Pick your poison!
+Neverball has not one, but two ways to enable  Wiimote  support.  Pick
+your poison!
 
 ### `make ENABLE_TILT=wii`
 
 > [!WARNING]
-> This section documents the original Neverball Wii tilt driver written by @rlk
-> (in 2008). It is unlikely that it works and you should try
-> `ENABLE_TILT=wiiuse` instead.
+> This section  documents  the  original  Neverball  Wii  tilt  driver
+> written by @rlk (in 2008). It is unlikely  that  it  works  and  you
+> should try `ENABLE_TILT=wiiuse` instead.
 
 To build this, you likely need these:
 
@@ -497,7 +482,7 @@ out your Wiimote's address like this:
             00:1B:7A:3E:45:7F       Nintendo RVL-CNT-01
 
 This  hexadecimal   string  must  go   in  the  neverballrc   file  as
-"wiimote_addr 00:1B:7A:3E:45:7F" so that the game knows that there's a
+`wiimote_addr 00:1B:7A:3E:45:7F` so that the game knows that there's a
 Wiimote to be used.
 
 Now, when  you start the game  everything will proceed normally  but a
@@ -518,12 +503,18 @@ filtering is applied to the input.   For this reason, the controls may
 feel sluggish.  This might improve with  an IR sensor bar, but has not
 been tested.
 
+Here are the `neverballrc` options recognized by this tilt driver:
+
+* `wiimote_addr`
+
+    This key  specifies the address  of your Nintendo  Wii Remote.
+
 ### `make ENABLE_TILT=wiiuse`
 
 > [!NOTE]
-> This tilt driver was contributed by @nicolaschaufette in 2020 (see
-> https://github.com/Neverball/neverball/pull/201), so it likely
-> works better than `ENABLE_TILT=wii`.
+> This tilt driver was contributed by @nicolaschaufette in  2020  (see
+> https://github.com/Neverball/neverball/pull/201), so it likely works
+> better than `ENABLE_TILT=wii`.
 
 You'll likely need this to compile the driver:
 
@@ -531,7 +522,7 @@ Lib | URL
 ----|----
 wiiuse | https://github.com/wiiuse/wiiuse
 
-Here are the `neverballrc` options recognized by the tilt driver:
+Here are the `neverballrc` options recognized by this tilt driver:
 
 * `wiimote_pitch_sensitivity 100`\
 `wiimote_roll_sensitivity 100`
