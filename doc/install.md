@@ -12,18 +12,6 @@
 | libcurl   | optional, see below                    |
 | libintl   | optional, see below                    |
 
-### Ubuntu / Debian
-
-```shell
-sudo apt install build-essential gettext libsdl2-dev libsdl2-ttf-dev libcurl4-openssl-dev libjpeg-dev libpng-dev libvorbis-dev
-```
-
-### Fedora
-
-```shell
-sudo dnf install @development-tools gettext-devel SDL2-devel SDL2_ttf-devel libcurl-devel libjpeg-turbo-devel libpng-devel libvorbis-devel
-```
-
 ## Compilation
 
 Under Unix and Linux, simply run:
@@ -32,89 +20,69 @@ Under Unix and Linux, simply run:
 make
 ```
 
-### Windows (MSYS2)
-
 Under Windows, install the MSYS2 environment and run:
 
 ```shell
 make
 ```
 
-### Cross-compilation for Windows (Fedora example)
-
-Cross-compilation for Windows is supported. On Fedora Linux:
-
-```shell
-make sols clean-src
-mingw32-make -o sols PLATFORM=mingw
-```
+When things don't work, read the compiler output starting from the top - this will tell you if you're missing a library or a tool.
 
 ## Optional features
 
 Optional features can be enabled at compile time by passing one or more additional arguments to `make`. Most of these features require additional libraries to be installed.
 
-### Native language support
+### `make ENABLE_NLS=0`
 
-Disable NLS:
+Native language support.  This is  enabled by default. Requires an
+additional library on non-GLIBC systems.
 
-```shell
-make ENABLE_NLS=0
-```
+Library | URL
+--------|----
+libintl | http://www.gnu.org/software/gettext/
 
-- Enabled by default.
-- Requires an additional library on non-GLIBC systems.
-- Dependency: libintl (GNU gettext): https://www.gnu.org/software/gettext/
+### `make ENABLE_FETCH=curl`
 
-### Package downloads
+Use `libcurl` for downloading addons. This is enabled by default. Set
+this to any other value (e.g., ENABLE_FETCH=0) to disable downloads.
 
-Use libcurl for package downloads (enabled by default). Set this to any other value (e.g. `ENABLE_FETCH=0`) to disable downloads:
+Library | URL
+--------|----
+libcurl | https://curl.se/libcurl/
 
-```shell
-make ENABLE_FETCH=curl
-```
+### `make ENABLE_HMD=openhmd`
 
-- Dependency: libcurl: https://curl.se/libcurl
+Head-mounted display support (including the Oculus Rift).
 
-### Head-mounted display (HMD)
+Library | URL
+--------|----
+OpenHMD | http://openhmd.net/
 
-OpenHMD support (including the Oculus Rift):
+### `make ENABLE_HMD=libovr`
 
-```shell
-make ENABLE_HMD=openhmd
-```
+Oculus Rift support.
 
-- Dependency: OpenHMD: http://openhmd.net
+Library | URL
+--------|----
+Oculus SDK | https://developer.oculusvr.com/
 
-Oculus Rift support:
+### `make ENABLE_RADIANT_CONSOLE=1`
 
-```shell
-make ENABLE_HMD=libovr
-```
+Map compiler output to Radiant console.
 
-- Dependency: Oculus SDK: https://developer.oculusvr.com
+Library | URL
+--------|----
+SDL2_net | http://www.libsdl.org/projects/SDL_net/
 
-### Radiant console output
-
-Map compiler output to Radiant console:
-
-```shell
-make ENABLE_RADIANT_CONSOLE=1
-```
-
-- Dependency: SDL2_net: https://github.com/libsdl-org/SDL_net
 
 ## Installation
 
 By default, an uninstalled build may be executed in place. A system-wide installation on Linux would probably copy the game to `/opt/neverball`.
 
-To be able to use the NetRadiant level editor, the game data and binaries must be installed in the same location. Distributions that wish to package Neverball, Neverputt, and their shared data separately should take care to use symlinks and launcher scripts to support this.
-
 ## Distribution
 
-The `dist` subdirectory contains some miscellaneous files:
+The `dist` folder contains some miscellaneous files:
 
 - `.desktop` files
 - high resolution icons in PNG, SVG and ICO formats
-
-Web: https://neverball.org
 
