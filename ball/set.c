@@ -817,7 +817,7 @@ void level_snap(int i, const char *path)
         union cmd cmd;
         cmd.type = CMD_GOAL_OPEN;
         game_proxy_enq(&cmd);
-        game_client_sync(NULL);
+        game_client_sync(0);
 
         /* Render the level and grab the screen. */
 
@@ -857,7 +857,7 @@ int level_snap_offscreen(int i, const char *path, struct fbo *snap_fbo)
 
         cmd.type = CMD_GOAL_OPEN;
         game_proxy_enq(&cmd);
-        game_client_sync(NULL);
+        game_client_sync(0);
 
         game_client_fly(1.0f);
         game_kill_fade();

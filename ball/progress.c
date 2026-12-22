@@ -103,7 +103,7 @@ static int init_level(void)
     if (game_client_init(level_file(level)) &&
         game_server_init(level_file(level), level_time(level), goal_e))
     {
-        game_client_sync(demo_fp);
+        game_client_sync(demo_play_active());
         audio_music_fade_to(2.0f, level_song(level));
         return 1;
     }
