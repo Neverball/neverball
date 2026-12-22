@@ -47,6 +47,7 @@ const char *demo_format_name(const char *fmt,
 /*---------------------------------------------------------------------------*/
 
 int  demo_play_init(const char *, const struct level *, int, int, int, int);
+int  demo_play_active(void);
 void demo_play_step(void);
 void demo_play_stat(int, int, int);
 void demo_play_stop(int);
