@@ -115,6 +115,10 @@ int putt_init(const char *s)
                 idle_t = 1.0f;
         }
     }
+    /* Initialize lighting. */
+
+    light_reset();
+
     return 1;
 }
 
@@ -282,8 +286,6 @@ static void game_shadow_conf(int enable)
 
 void putt_draw(int pose, float t)
 {
-    const float light_p[4] = { 8.f, 32.f, 8.f, 0.f };
-
     struct s_draw *fp = &file.draw;
     struct s_rend rend;
 
@@ -329,8 +331,9 @@ void putt_draw(int pose, float t)
         }
         glPopMatrix();
 
-        glEnable(GL_LIGHT0);
-        glLightfv(GL_LIGHT0, GL_POSITION, light_p);
+        /* Configure the lighting. */
+
+        light_conf();
 
         /* Draw the floor. */
 
