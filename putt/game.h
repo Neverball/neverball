@@ -45,9 +45,9 @@ int   putt_step(const float[3], float);
 
 void  putt_update_view(float);
 
-void  putt_set_rot(int);
+void  putt_set_rot(float);
 void  putt_clr_mag(void);
-void  putt_set_mag(int);
+void  putt_set_mag(float);
 void  putt_set_fly(float);
 
 void  putt_ball(int);
