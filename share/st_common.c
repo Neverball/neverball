@@ -375,21 +375,25 @@ static int video_gui(void)
         { N_("8x"), 8 },
     };
 
-    int id, jd;
+    int id;
 
     if ((id = gui_vstack(0)))
     {
+#ifndef __EMSCRIPTEN__
         char resolution[sizeof ("12345678 x 12345678")];
         const char *display;
         int dpy = config_get_d(CONFIG_DISPLAY);
+        int jd;
 
         sprintf(resolution, "%d x %d", video.window_w, video.window_h);
 
         if (!(display = SDL_GetDisplayName(dpy)))
             display = _("Unknown Display");
+#endif
 
         conf_header(id, _("Graphics"), GUI_BACK);
 
+#ifndef __EMSCRIPTEN__
         if ((jd = conf_state(id, _("Display"), "Longest Name", VIDEO_DISPLAY)))
         {
             gui_set_trunc(jd, TRUNC_TAIL);
@@ -413,12 +417,14 @@ static int video_gui(void)
                 gui_set_color(jd, gui_gry, gui_gry);
             }
         }
+#endif
 #if ENABLE_HMD
         conf_toggle(id, _("HMD"),          VIDEO_HMD,
                     config_get_d(CONFIG_HMD),        _("On"), 1, _("Off"), 0);
 #endif
-
+#if !defined(__EMSCRIPTEN__) || ENABLE_HMD
         gui_space(id);
+#endif
 
         conf_toggle(id, _("V-Sync"),       VIDEO_VSYNC,
                     config_get_d(CONFIG_VSYNC),      _("On"), 1, _("Off"), 0);
