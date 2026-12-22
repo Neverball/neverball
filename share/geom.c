@@ -750,6 +750,8 @@ void shad_draw_clr(void)
 
 struct light
 {
+    int enabled;
+
     GLfloat p[4];
     GLfloat d[4];
     GLfloat a[4];
@@ -758,8 +760,9 @@ struct light
 
 static const GLfloat default_ambient[4] = { 0.2f, 0.2f, 0.2f, 1.0f };
 
-static const struct light default_lights[LIGHT_MAX] = {
+static const struct light default_ball_lights[LIGHT_MAX] = {
     {
+        1,
         { -8.0f, +32.0f, -8.0f, 0.0f },
 
         { 1.0f, 0.8f, 0.8f, 1.0f },
@@ -767,6 +770,7 @@ static const struct light default_lights[LIGHT_MAX] = {
         { 1.0f, 0.8f, 0.8f, 1.0f }
     },
     {
+        1,
         { +8.0f, +32.0f, +8.0f, 0.0f },
 
         { 0.8f, 1.0f, 0.8f, 1.0f },
@@ -774,6 +778,7 @@ static const struct light default_lights[LIGHT_MAX] = {
         { 0.8f, 1.0f, 0.8f, 1.0f },
     },
     {
+        0,
         { 0.0f, 0.0f, 1.0f, 0.0f },
 
         { 1.0f, 1.0f, 1.0f, 1.0f },
@@ -782,18 +787,56 @@ static const struct light default_lights[LIGHT_MAX] = {
     }
 };
 
+static const struct light default_putt_lights[LIGHT_MAX] = {
+    {
+        1,
+        { +8.0f, +32.0f, +8.0f, 0.0f },
+
+        { 1.0f, 1.0f, 1.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 1.0f, 1.0f, 1.0f, 1.0f }
+    },
+    {
+        0,
+        { 0.0f, 0.0f, 1.0f, 0.0f },
+
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f }
+    },
+    {
+        0,
+        { 0.0f, 0.0f, 1.0f, 0.0f },
+
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f },
+        { 0.0f, 0.0f, 0.0f, 1.0f }
+    }
+};
+
+static int          light_mode = -1;
 static GLfloat      light_ambient[4];
 static struct light lights[LIGHT_MAX];
 
 void light_reset(void)
 {
-    memcpy(lights,        default_lights,  sizeof (lights));
+    int mode = config_get_d(CONFIG_GAME);
+
+    if (mode == GAME_PUTT)
+        memcpy(lights, default_putt_lights, sizeof (lights));
+    else
+        memcpy(lights, default_ball_lights, sizeof (lights));
+
     memcpy(light_ambient, default_ambient, sizeof (light_ambient));
+    light_mode = mode;
 }
 
 void light_conf(void)
 {
     int i;
+
+    if (light_mode != config_get_d(CONFIG_GAME))
+        light_reset();
 
     glLightModelfv(GL_LIGHT_MODEL_AMBIENT, light_ambient);
 
@@ -805,6 +848,11 @@ void light_conf(void)
         glLightfv(light, GL_DIFFUSE,  lights[i].d);
         glLightfv(light, GL_AMBIENT,  lights[i].a);
         glLightfv(light, GL_SPECULAR, lights[i].s);
+
+        if (lights[i].enabled)
+            glEnable(light);
+        else
+            glDisable(light);
     }
 }
 
