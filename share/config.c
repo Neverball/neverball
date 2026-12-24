@@ -295,12 +295,17 @@ static int dirty = 0;
 
 static void config_key(const char *s, int i)
 {
-    SDL_Keycode c = SDL_GetKeyFromName(s);
-
-    if (c == SDLK_UNKNOWN)
-        config_set_d(i, option_d[i].def);
+    if (strcmp(s, "none") == 0)
+        config_set_d(i, 0);
     else
-        config_set_d(i, c);
+    {
+        SDL_Keycode c = SDL_GetKeyFromName(s);
+
+        if (c == SDLK_UNKNOWN)
+            config_set_d(i, option_d[i].def);
+        else
+            config_set_d(i, c);
+    }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -523,7 +528,10 @@ void config_save(void)
                      i == CONFIG_KEY_SCORE_NEXT    ||
                      i == CONFIG_KEY_ROTATE_FAST)
             {
-                s = SDL_GetKeyName((SDL_Keycode) option_d[i].cur);
+                s = option_d[i].cur ?
+                    SDL_GetKeyName((SDL_Keycode) option_d[i].cur) : "none";
+                if (!s || !s[0])
+                    s = "none";
             }
             else if (i == CONFIG_CHEAT)
             {
