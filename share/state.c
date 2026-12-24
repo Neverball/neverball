@@ -123,6 +123,9 @@ static const float key_tilt[4] = { -1.0f, +1.0f, -1.0f, +1.0f };
 
 static int key_dir(int c)
 {
+    if (c == SDLK_UNKNOWN)
+        return -1;
+
     if (config_tst_d(CONFIG_KEY_FORWARD,  c))
         return 0;
     if (config_tst_d(CONFIG_KEY_BACKWARD, c))
@@ -392,6 +395,12 @@ int st_keybd(int c, int d)
     {
         if (dir != -1)
             key_pressed[dir] = d ? 1 : 0;
+    }
+    else if (c == SDLK_UNKNOWN)
+    {
+        /* Ignore unknown keys so unbound (0) options cannot match. */
+
+        return 1;
     }
     else if (!KEY_IS_PAUSE(c))
     {
