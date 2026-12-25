@@ -84,6 +84,7 @@
 
 /* Material type flags */
 
+#define M_SPARKLE        (1 << 13)
 #define M_FILTER_NEAREST (1 << 12)
 #define M_LIT            (1 << 11)
 #define M_PARTICLE       (1 << 10)

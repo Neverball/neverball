@@ -112,6 +112,11 @@ static void sol_load_mtrl(fs_file fin, struct b_mtrl *mp)
             mp->d[3] = 0.0f;
         }
     }
+
+    /* Clamp particle textures to edge. */
+
+    if (mp->fl & M_PARTICLE)
+        mp->fl |= M_CLAMP_S | M_CLAMP_T;
 }
 
 static void sol_load_vert(fs_file fin, struct b_vert *vp)
@@ -462,6 +467,139 @@ static void sol_load_indx(fs_file fin, struct s_base *fp)
     fp->ic = get_index(fin);
 }
 
+/*---------------------------------------------------------------------------*/
+
+/*
+ * Append one zero-initialized billboard to fp->rv, growing capacity *cap as
+ * needed. Returns the new entry or NULL on allocation failure.
+ */
+static struct b_bill *sol_add_bill(struct s_base *fp, int *cap)
+{
+    if (fp->rc >= *cap)
+    {
+        int n = (*cap > 0) ? (*cap * 2) : 64;
+        struct b_bill *rv;
+
+        while (n <= fp->rc)
+            n *= 2;
+
+        if (!(rv = (struct b_bill *) realloc(fp->rv, n * sizeof (*fp->rv))))
+            return NULL;
+
+        fp->rv = rv;
+        *cap   = n;
+    }
+
+    memset(fp->rv + fp->rc, 0, sizeof (*fp->rv));
+    return fp->rv + fp->rc++;
+}
+
+/*
+ * Convert geoms matching material mi in fp->iv[g0 .. g0 + gc) into
+ * particle billboards, deduplicating vertices via seen/stamp.
+ */
+static int sol_part_geoms(struct s_base *fp, int *cap,
+                          const struct b_body *bp,
+                          int g0, int gc, int mi,
+                          int *seen, int stamp)
+{
+    int gi, c;
+
+    for (gi = 0; gi < gc; gi++)
+    {
+        const struct b_geom *gp = fp->gv + fp->iv[g0 + gi];
+        const int ov[3] = { gp->oi, gp->oj, gp->ok };
+
+        if (gp->mi != mi)
+            continue;
+
+        for (c = 0; c < 3; c++)
+        {
+            const struct b_offs *op = fp->ov + ov[c];
+            struct b_bill *rp;
+
+            /* Skip vertices already added for this (material, body) pair. */
+
+            if (seen[op->vi] == stamp)
+                continue;
+
+            seen[op->vi] = stamp;
+
+            if (!(rp = sol_add_bill(fp, cap)))
+                return 0;
+
+            /* Populate particle billboard from vertex and body paths. */
+
+            rp->mi   = mi;
+            rp->w[0] = 0.16f;
+            rp->h[0] = 0.16f;
+
+            v_cpy(rp->p, fp->vv[op->vi].p);
+
+            rp->p0 = bp->p0;
+            rp->p1 = bp->p1;
+        }
+    }
+
+    return 1;
+}
+
+/*
+ * Convert M_PARTICLE mesh vertices into in-memory particle billboards,
+ * grouped contiguously by material. Runs before sol_load_vary so path
+ * movers are created for the generated billboards.
+ */
+static int sol_part_bill(struct s_base *fp)
+{
+    int *seen;
+    int bi, li, mi;
+    int has_part = 0, cap = fp->rc, stamp = 0;
+
+    /* Bail out early if the solid has no particle materials. */
+
+    for (mi = 0; mi < fp->mc; mi++)
+        if (fp->mv[mi].fl & M_PARTICLE)
+        {
+            has_part = 1;
+            break;
+        }
+
+    if (!has_part || fp->gc <= 0 || fp->bc <= 0 || fp->vc <= 0)
+        return 1;
+
+    if (!(seen = (int *) calloc(fp->vc, sizeof (int))))
+        return 0;
+
+    /* Convert lump and body particle geoms grouped by material. */
+
+    for (mi = 0; mi < fp->mc; mi++)
+        if (fp->mv[mi].fl & M_PARTICLE)
+            for (bi = 0; bi < fp->bc; bi++)
+            {
+                const struct b_body *bp = fp->bv + bi;
+
+                stamp++;
+
+                for (li = 0; li < bp->lc; li++)
+                    if (!sol_part_geoms(fp, &cap, bp,
+                                        fp->lv[bp->l0 + li].g0,
+                                        fp->lv[bp->l0 + li].gc,
+                                        mi, seen, stamp))
+                        goto fail;
+
+                if (!sol_part_geoms(fp, &cap, bp, bp->g0, bp->gc,
+                                    mi, seen, stamp))
+                    goto fail;
+            }
+
+    free(seen);
+    return 1;
+
+fail:
+    free(seen);
+    return 0;
+}
+
 static int sol_load_file(fs_file fin, struct s_base *fp)
 {
     int i;
@@ -536,6 +674,20 @@ static int sol_load_file(fs_file fin, struct s_base *fp)
         for (i = 0; i < fp->rc; ++i)
           fp->mv[fp->rv[i].mi].fl &= ~M_LIT;
     }
+
+    /* Upgrade legacy lit particle materials to unlit sparkle materials. */
+
+    for (i = 0; i < fp->mc; ++i)
+        if ((fp->mv[i].fl & (M_PARTICLE | M_LIT)) == (M_PARTICLE | M_LIT))
+        {
+            fp->mv[i].fl &= ~M_LIT;
+            fp->mv[i].fl |=  M_SPARKLE;
+        }
+
+    /* Convert M_PARTICLE meshes to particle billboards. */
+
+    if (!sol_part_bill(fp))
+        goto fail;
 
     return 1;
 
@@ -941,6 +1093,7 @@ static const struct
     { "particle",       M_PARTICLE },
     { "lit",            M_LIT },
     { "filter-nearest", M_FILTER_NEAREST },
+    { "sparkle",        M_SPARKLE },
 };
 
 int mtrl_read(struct b_mtrl *mp, const char *name)
@@ -1045,6 +1198,19 @@ int mtrl_read(struct b_mtrl *mp, const char *name)
                         }
                 }
                 else /* Unknown directive */;
+            }
+
+            /* Clamp particle textures and upgrade legacy lit particles to sparkle. */
+
+            if (mp->fl & M_PARTICLE)
+            {
+                mp->fl |= M_CLAMP_S | M_CLAMP_T;
+
+                if (mp->fl & M_LIT)
+                {
+                    mp->fl &= ~M_LIT;
+                    mp->fl |=  M_SPARKLE;
+                }
             }
 
             fs_close(fp);
