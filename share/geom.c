@@ -26,7 +26,6 @@
 #include "image.h"
 #include "config.h"
 #include "video.h"
-#include "hmd.h"
 #include "log.h"
 
 #include "solid_draw.h"
@@ -333,6 +332,15 @@ void geom_init(void)
     sol_load_full(&beam, "geom/beam/beam.sol", 0);
     sol_load_full(&jump, "geom/jump/jump.sol", 0);
     sol_load_full(&goal, "geom/goal/goal.sol", 0);
+
+    /* Match legacy jump particle size (half of goal's 0.16). */
+
+    for (i = 0; i < jump.base.rc; i++)
+        if (jump.base.mv[jump.base.rv[i].mi].fl & M_PARTICLE)
+        {
+            jump.base.rv[i].w[0] = 0.08f;
+            jump.base.rv[i].h[0] = 0.08f;
+        }
     sol_load_full(&flag, "geom/flag/flag.sol", 0);
     sol_load_full(&mark, "geom/mark/mark.sol", 0);
     sol_load_full(&vect, "geom/vect/vect.sol", 0);
@@ -559,34 +567,56 @@ void beam_draw(struct s_rend *rend, const GLfloat *p,
     glPopMatrix();
 }
 
-void goal_draw(struct s_rend *rend, const GLfloat *p, GLfloat r, GLfloat h, GLfloat t)
+/* Scale meshes by (r, h, r); keep goal particle quads square at 0.16. */
+
+void goal_draw(struct s_rend *rend, const GLfloat *p, GLfloat r, GLfloat h,
+               const GLfloat *M, GLfloat t)
 {
-    GLfloat height = (hmd_stat() ? 0.3f : 1.0f) * video.device_h;
-
-    glPointSize(height / 6);
-
-    glPushMatrix();
+    if (r > 0.0f && h > 0.0f)
     {
-        glTranslatef(p[0], p[1], p[2]);
-        glScalef(r, h, r);
-        sol_draw(&goal.draw, rend, 1, 1);
+        const GLfloat s[3] = { r, h, r };
+
+        glPushMatrix();
+        {
+            glTranslatef(p[0], p[1], p[2]);
+
+            glPushMatrix();
+            {
+                glScalef(r, h, r);
+                sol_draw(&goal.draw, rend, 1, 1);
+            }
+            glPopMatrix();
+
+            sol_bill(&goal.draw, rend, M, s, t);
+        }
+        glPopMatrix();
     }
-    glPopMatrix();
 }
 
-void jump_draw(struct s_rend *rend, const GLfloat *p, GLfloat r, GLfloat h)
+/* Scale meshes by (r, h, r); keep jump particle quads square at 0.08. */
+
+void jump_draw(struct s_rend *rend, const GLfloat *p, GLfloat r, GLfloat h,
+               const GLfloat *M, GLfloat t)
 {
-    GLfloat height = (hmd_stat() ? 0.3f : 1.0f) * video.device_h;
-
-    glPointSize(height / 12);
-
-    glPushMatrix();
+    if (r > 0.0f && h > 0.0f)
     {
-        glTranslatef(p[0], p[1], p[2]);
-        glScalef(r, h, r);
-        sol_draw(&jump.draw, rend, 1, 1);
+        const GLfloat s[3] = { r, h, r };
+
+        glPushMatrix();
+        {
+            glTranslatef(p[0], p[1], p[2]);
+
+            glPushMatrix();
+            {
+                glScalef(r, h, r);
+                sol_draw(&jump.draw, rend, 1, 1);
+            }
+            glPopMatrix();
+
+            sol_bill(&jump.draw, rend, M, s, t);
+        }
+        glPopMatrix();
     }
-    glPopMatrix();
 }
 
 void flag_draw(struct s_rend *rend, const GLfloat *p)

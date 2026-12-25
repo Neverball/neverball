@@ -163,69 +163,61 @@ static void game_draw_beams(struct s_rend *rend, const struct game_draw *gd)
 }
 
 static void game_draw_goals(struct s_rend *rend,
-                            const struct game_draw *gd, float t)
+                            const struct game_draw *gd,
+                            const float *M, float t)
 {
     const struct s_base *base =  gd->vary.base;
     const struct s_vary *vary = &gd->vary;
 
-    float goal_p[3], goal_e[4], u[3], a;
-    GLfloat light_p[4];
+    float goal_p[3], goal_e[4], R[16], B[16];
     int i;
 
     if (gd->goal_e)
-    {
-        light_p[0] = cosf(t);
-        light_p[1] = 0.0f;
-        light_p[2] = sinf(t);
-        light_p[3] = 0.0f;
-
         for (i = 0; i < base->zc; i++)
         {
             sol_entity_p(goal_p, vary, vary->zv[i].mi, vary->zv[i].mj);
             sol_entity_e(goal_e, vary, vary->zv[i].mi, vary->zv[i].mj);
 
-            q_as_axisangle(goal_e, u, &a);
+            /* Cancel entity rotation in the billboard matrix. */
+
+            m_quat(R, goal_e);
+            m_bill(B, R, M);
 
             glPushMatrix();
             {
                 glTranslatef(goal_p[0], goal_p[1], goal_p[2]);
-                glRotatef(V_DEG(a), u[0], u[1], u[2]);
-                glLightfv(GL_LIGHT2, GL_POSITION, light_p);
-                goal_draw(rend, base->zv[i].p, base->zv[i].r, gd->goal_k, t);
+                glMultMatrixf(R);
+                goal_draw(rend, base->zv[i].p, base->zv[i].r, gd->goal_k, M ? B : NULL, t);
             }
             glPopMatrix();
         }
-    }
 }
 
 static void game_draw_jumps(struct s_rend *rend,
-                            const struct game_draw *gd, float t)
+                            const struct game_draw *gd,
+                            const float *M, float t)
 {
     const struct s_base *base =  gd->vary.base;
     const struct s_vary *vary = &gd->vary;
 
-    float jump_p[3], jump_e[4], u[3], a;
-    GLfloat light_p[4];
+    float jump_p[3], jump_e[4], R[16], B[16];
     int i;
-
-    light_p[0] = cosf(t);
-    light_p[1] = 0.0f;
-    light_p[2] = sinf(t);
-    light_p[3] = 0.0f;
 
     for (i = 0; i < base->jc; i++)
     {
         sol_entity_p(jump_p, vary, vary->jv[i].mi, vary->jv[i].mj);
         sol_entity_e(jump_e, vary, vary->jv[i].mi, vary->jv[i].mj);
 
-        q_as_axisangle(jump_e, u, &a);
+        /* Cancel entity rotation in the billboard matrix. */
+
+        m_quat(R, jump_e);
+        m_bill(B, R, M);
 
         glPushMatrix();
         {
             glTranslatef(jump_p[0], jump_p[1], jump_p[2]);
-            glRotatef(V_DEG(a), u[0], u[1], u[2]);
-            glLightfv(GL_LIGHT2, GL_POSITION, light_p);
-            jump_draw(rend, base->jv[i].p, base->jv[i].r, 1.0f);
+            glMultMatrixf(R);
+            jump_draw(rend, base->jv[i].p, base->jv[i].r, 1.0f, M ? B : NULL, t);
         }
         glPopMatrix();
     }
@@ -414,24 +406,13 @@ static void game_draw_fore(struct s_rend *rend,
 
         glDepthMask(GL_FALSE);
         {
-            /* Draw the billboards, entity beams, and coin particles. */
+            /* Draw the billboards, entity beams, and particles. */
 
             sol_bill(draw, rend, M, NULL, t);
             game_draw_beams(rend, gd);
             part_draw_coin(draw, rend, M, t);
-
-            /* Draw the entity particles using only the sparkle light. */
-
-            glDisable(GL_LIGHT0);
-            glDisable(GL_LIGHT1);
-            glEnable (GL_LIGHT2);
-            {
-                game_draw_goals(rend, gd, t);
-                game_draw_jumps(rend, gd, t);
-            }
-            glDisable(GL_LIGHT2);
-            glEnable (GL_LIGHT1);
-            glEnable (GL_LIGHT0);
+            game_draw_goals(rend, gd, M, t);
+            game_draw_jumps(rend, gd, M, t);
         }
         glDepthMask(GL_TRUE);
 
