@@ -81,22 +81,6 @@
 #define GL_DYNAMIC_DRAW               0x88E8
 #endif
 
-#ifndef GL_POINT_SPRITE
-#define GL_POINT_SPRITE               0x8861
-#endif
-#ifndef GL_COORD_REPLACE
-#define GL_COORD_REPLACE              0x8862
-#endif
-#ifndef GL_POINT_SIZE_MIN
-#define GL_POINT_SIZE_MIN             0x8126
-#endif
-#ifndef GL_POINT_SIZE_MAX
-#define GL_POINT_SIZE_MAX             0x8127
-#endif
-#ifndef GL_POINT_DISTANCE_ATTENUATION
-#define GL_POINT_DISTANCE_ATTENUATION 0x8129
-#endif
-
 #ifndef GL_SRC0_RGB
 #define GL_SRC0_RGB                   0x8580
 #endif
@@ -173,8 +157,6 @@ int glext_init(void);
 #define glBufferSubData_       glBufferSubData
 #define glDeleteBuffers_       glDeleteBuffers
 #define glIsBuffer_            glIsBuffer
-#define glPointParameterfv_    glPointParameterfv
-#define glPointParameterf_     glPointParameterf
 
 #ifdef __EMSCRIPTEN__
 #define glOrtho_                    glOrtho
@@ -223,15 +205,6 @@ extern PFNGLBUFFERDATA_PROC    glBufferData_;
 extern PFNGLBUFFERSUBDATA_PROC glBufferSubData_;
 extern PFNGLDELETEBUFFERS_PROC glDeleteBuffers_;
 extern PFNGLISBUFFER_PROC      glIsBuffer_;
-
-/*---------------------------------------------------------------------------*/
-/* ARB_point_parameters                                                      */
-
-typedef void (APIENTRYP PFNGLPOINTPARAMETERFV_PROC)(GLenum, const GLfloat *);
-typedef void (APIENTRYP PFNGLPOINTPARAMETERF_PROC) (GLenum, const GLfloat);
-
-extern PFNGLPOINTPARAMETERFV_PROC glPointParameterfv_;
-extern PFNGLPOINTPARAMETERF_PROC  glPointParameterf_;
 
 /*---------------------------------------------------------------------------*/
 /* OpenGL Shading Language                                                   */
