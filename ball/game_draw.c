@@ -416,7 +416,7 @@ static void game_draw_fore(struct s_rend *rend,
         {
             /* Draw the billboards, entity beams, and coin particles. */
 
-            sol_bill(draw, rend, M, t);
+            sol_bill(draw, rend, M, NULL, t);
             game_draw_beams(rend, gd);
             part_draw_coin(draw, rend, M, t);
 

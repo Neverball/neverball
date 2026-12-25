@@ -45,5 +45,6 @@ Flag          | Description
 `shadowed`    | Shadow-receiving material
 `transparent` | Transparent or translucent material
 `two-sided`   | Two-sided material visible from behind
-`particle`    | Meshes using materials of this type are rendered as a series of point sprites
+`particle`    | Meshes using materials of this type are rendered as particle billboards
 `lit`         | Enable lighting for this material
+`sparkle`     | Modulate billboard brightness over time

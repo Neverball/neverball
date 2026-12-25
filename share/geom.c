@@ -442,7 +442,7 @@ void item_draw(struct s_rend *rend,
 
         glDepthMask(GL_FALSE);
         {
-            sol_bill(draw, rend, M, t);
+            sol_bill(draw, rend, M, NULL, t);
         }
         glDepthMask(GL_TRUE);
 
