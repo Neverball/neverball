@@ -598,8 +598,15 @@ clean : clean-src
 
 #------------------------------------------------------------------------------
 
+DOCKER_BUILD_ARGS :=
+
+# Match container UID/GID to host user on Linux; macOS Docker Desktop handles mapping.
+ifeq ($(shell uname), Linux)
+	DOCKER_BUILD_ARGS += --build-arg USER_UID=$$(id -u) --build-arg USER_GID=$$(id -g)
+endif
+
 web : sols
-	docker build -t neverball-emscripten emscripten
+	docker build $(DOCKER_BUILD_ARGS) -t neverball-emscripten emscripten
 	docker run --rm -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/ball.mk BUILD=$(BUILD) $(if $(PACKAGE_BASE_URL),PACKAGE_BASE_URL=$(PACKAGE_BASE_URL))
 
 BG_MAPS := data/geom/back/back.map $(wildcard data/map-back/*.map)
@@ -609,7 +616,7 @@ bg-data : $(BG_SOLS)
 	$(MAKE) -f mk/package-bg-data.mk bg-data
 
 bg-web : bg-data
-	docker build -t neverball-emscripten emscripten
+	docker build $(DOCKER_BUILD_ARGS) -t neverball-emscripten emscripten
 	docker run --rm -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/bg.mk BUILD=$(BUILD)
 
 WEBSITE_DIR ?= ../neverball-website

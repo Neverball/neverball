@@ -21,7 +21,16 @@ RUN \
     chown -R emscripten:emscripten "$GL4ES_DIR" && \
     rm -rf /tmp/install-gl4es
 
-# Use a pre-made emscripten user (UID=1000 GUID=1000) to avoid root-owned files.
+# Match emscripten user UID/GID to the host on Linux to keep mounted files writable.
+ARG USER_UID=1000
+ARG USER_GID=1000
+RUN \
+    if [ "$USER_GID" != "1000" ]; then groupmod -o -g "$USER_GID" emscripten; fi && \
+    if [ "$USER_UID" != "1000" ]; then usermod -o -u "$USER_UID" -g "$USER_GID" emscripten; fi && \
+    if [ "$USER_UID" != "1000" ] || [ "$USER_GID" != "1000" ]; then \
+        chown -R emscripten:emscripten "$GL4ES_DIR" /emsdk/upstream/emscripten/cache && \
+        { [ -d /home/emscripten ] && chown -R emscripten:emscripten /home/emscripten || true; }; \
+    fi
 
 RUN echo emscripten ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/emscripten && \
     chmod 0440 /etc/sudoers.d/emscripten
