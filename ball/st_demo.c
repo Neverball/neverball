@@ -42,8 +42,8 @@
 
 /*---------------------------------------------------------------------------*/
 
-#define DEMO_LINE 4
-#define DEMO_STEP 8
+#define DEMO_STEP 10
+#define DEMO_DATE_FORMAT _("%b %d %Y, %I:%M:%S %p")
 
 static Array items;
 
@@ -89,7 +89,7 @@ static int demo_action(int tok, int val)
     case DEMO_SELECT:
         demo_select(val);
         break;
-    
+
     case DEMO_ORDER_BY:
         config_tgl_d(CONFIG_REPLAY_ORDER_BY);
         demo_dir_sort(items, config_get_d(CONFIG_REPLAY_ORDER_BY));
@@ -114,91 +114,89 @@ static int demo_action(int tok, int val)
 static struct thumb
 {
     int item;
-    int shot_id;
+    int row_id;
+    // int dot_id;
     int name_id;
-    int thumb_id;
+    int time_id;
 } thumbs[DEMO_STEP];
 
-static int gui_demo_thumbs(int id)
-{
-    int w = video.device_w;
-    int h = video.device_h;
-
-    int jd, kd, ld;
-    int i, j;
-
-    struct thumb *thumb;
-
-    if ((jd = gui_varray(id)))
-        for (i = first; i < first + DEMO_STEP; i += DEMO_LINE)
-            if ((kd = gui_harray(jd)))
-            {
-                for (j = i + DEMO_LINE - 1; j >= i; j--)
-                {
-                    thumb = &thumbs[j % DEMO_STEP];
-
-                    thumb->item = j;
-
-                    if (j < total)
-                    {
-                        if ((ld = gui_vstack(kd)))
-                        {
-                            const int ww = MIN(w, h) * 2 / 9;
-                            const int hh = ww / 4 * 3;
-
-                            gui_space(ld);
-
-                            thumb->shot_id = gui_image(ld, " ", ww, hh);
-                            thumb->name_id = gui_label(ld, " ", GUI_SML,
-                                                       gui_wht, gui_wht);
-
-                            gui_set_trunc(thumb->name_id, TRUNC_TAIL);
-                            gui_set_state(ld, DEMO_SELECT, j);
-
-                            thumb->thumb_id = ld;
-                        }
-                    }
-                    else
-                    {
-                        gui_space(kd);
-
-                        thumb->shot_id = 0;
-                        thumb->name_id = 0;
-                        thumb->thumb_id = 0;
-                    }
-                }
-            }
-
-    return jd;
-}
-
-static void gui_demo_update_thumbs(void)
-{
-    struct dir_item *item;
-    struct demo *demo;
-    int i;
-
-    for (i = 0; i < ARRAYSIZE(thumbs) && thumbs[i].shot_id && thumbs[i].name_id; i++)
-    {
-        item = DIR_ITEM_GET(items, thumbs[i].item);
-        demo = item->data;
-
-        gui_set_image(thumbs[i].shot_id, demo ? demo->shot : "");
-        gui_set_label(thumbs[i].name_id, demo ? demo->name : base_name(item->path));
-    }
-}
-
+static int shot_id;
 static int name_id;
 static int time_id;
 static int coin_id;
 static int date_id;
 static int status_id;
 static int player_id;
+static int view_id;
 
-static int gui_demo_status(int id)
+static int gui_demo_list(int id)
 {
+    int jd, kd;
+    int j;
+
+    if ((jd = gui_vstack(id)))
+    {
+        for (j = first; j < first + DEMO_STEP; j++)
+        {
+            struct thumb *row = &thumbs[j % DEMO_STEP];
+
+            row->item = j;
+
+            if (j < total)
+            {
+                if ((kd = gui_hstack(jd)))
+                {
+                    // row->dot_id = gui_label(kd, GUI_CROSS, GUI_TNY,
+                    //                         gui_red, gui_red);
+
+                    row->time_id = gui_clock(kd, 35000, GUI_TNY);
+
+                    gui_set_color(row->time_id, gui_wht, gui_wht);
+
+                    row->name_id = gui_label(kd, "00000000000000000",
+                                             GUI_SML, gui_wht, gui_wht);
+
+                    if (row->name_id)
+                    {
+                        gui_set_trunc(row->name_id, TRUNC_TAIL);
+                        gui_set_align(row->name_id, ALIGN_LEFT);
+                        gui_set_fill(row->name_id);
+                    }
+
+                    gui_set_rect(kd, GUI_ALL);
+                    gui_set_state(kd, DEMO_SELECT, j);
+
+                    row->row_id = kd;
+                }
+            }
+            else
+            {
+                gui_label(jd, " ", GUI_SML, 0, 0);
+
+                row->row_id  = 0;
+                // row->dot_id  = 0;
+                row->name_id = 0;
+                row->time_id = 0;
+            }
+        }
+
+        gui_filler(jd);
+
+        gui_set_fill(jd);
+    }
+
+    return jd;
+}
+
+static int gui_demo_details(int id)
+{
+    const int w = video.device_w;
+    const int h = video.device_h;
+    const int ww = MIN(w, h) * 2 / 6;
+    const int hh = ww / 4 * 3;
+
     const char *status;
-    int jd, kd, ld;
+    int jd, kd, ld, md, nd;
     int s;
 
     /* Find the longest status string. */
@@ -207,34 +205,80 @@ static int gui_demo_status(int id)
         if (strlen(status_to_str(s)) > strlen(status))
             status = status_to_str(s);
 
-    /* Build info bar with dummy values. */
-
-    if ((jd = gui_hstack(id)))
+    if ((jd = gui_vstack(id)))
     {
-        gui_filler(jd);
+        shot_id = gui_image(jd, " ", ww, hh);
 
-        if ((kd = gui_hstack(jd)))
+        gui_space(jd);
+
+        if ((kd = gui_vstack(jd)))
         {
-            if ((ld = gui_vstack(kd)))
+            if ((name_id = gui_label(kd, " ", GUI_TNY, gui_yel, gui_wht)))
             {
-                gui_filler(ld);
-
-                time_id   = gui_clock(ld, 35000,  GUI_SML);
-                coin_id   = gui_count(ld, 100,    GUI_SML);
-                status_id = gui_label(ld, status, GUI_SML, gui_red, gui_red);
-
-                gui_filler(ld);
+                gui_set_trunc(name_id, TRUNC_TAIL);
+                gui_set_align(name_id, ALIGN_LEFT);
             }
 
-            if ((ld = gui_vstack(kd)))
+            if ((date_id = gui_label(kd, date_to_str(time(NULL), DEMO_DATE_FORMAT),
+                                     GUI_TNY, gui_wht, gui_wht)))
             {
+                gui_set_trunc(date_id, TRUNC_TAIL);
+                gui_set_align(date_id, ALIGN_LEFT);
+            }
+
+            if ((ld = gui_hstack(kd)))
+            {
+                if ((md = gui_hstack(ld)))
+                {
+                    coin_id = gui_count(md, 123, GUI_TNY);
+
+                    nd = gui_label(md, _("Coins"), GUI_TNY, 0, 0);
+                    gui_set_fill(nd);
+
+                    gui_set_color(coin_id, gui_wht, gui_wht);
+                    gui_set_align(coin_id, ALIGN_RIGHT);
+                }
+
                 gui_filler(ld);
 
-                gui_label(ld, _("Time"),   GUI_SML, gui_wht, gui_wht);
-                gui_label(ld, _("Coins"),  GUI_SML, gui_wht, gui_wht);
-                gui_label(ld, _("Status"), GUI_SML, gui_wht, gui_wht);
+                if ((md = gui_hstack(ld)))
+                {
+                    time_id = gui_clock(md, 35000, GUI_TNY);
 
-                gui_filler(ld);
+                    nd = gui_label(md, _("Time"), GUI_TNY, 0, 0);
+                    gui_set_fill(nd);
+
+                    gui_set_color(time_id, gui_wht, gui_wht);
+                }
+            }
+
+            if ((ld = gui_hstack(kd)))
+            {
+                if ((status_id = gui_label(ld, status, GUI_TNY, gui_red, gui_red)))
+                {
+                    gui_set_align(status_id, ALIGN_RIGHT);
+                    gui_set_fill(status_id);
+                }
+
+                gui_space(ld);
+
+                if ((md = gui_label(ld, _("Status"), GUI_TNY, 0, 0)))
+                    gui_set_align(md, ALIGN_LEFT);
+            }
+
+            if ((ld = gui_hstack(kd)))
+            {
+                if ((player_id = gui_label(ld, " ", GUI_TNY, gui_wht, gui_wht)))
+                {
+                    gui_set_trunc(player_id, TRUNC_TAIL);
+                    gui_set_align(player_id, ALIGN_RIGHT);
+                    gui_set_fill(player_id);
+                }
+
+                gui_space(ld);
+
+                if ((md = gui_label(ld, _("Player"), GUI_TNY, 0, 0)))
+                    gui_set_align(md, ALIGN_LEFT);
             }
 
             gui_set_rect(kd, GUI_ALL);
@@ -244,33 +288,9 @@ static int gui_demo_status(int id)
 
         if ((kd = gui_hstack(jd)))
         {
-            if ((ld = gui_vstack(kd)))
-            {
-                gui_filler(ld);
-
-                name_id   = gui_label(ld, " ", GUI_SML, 0, 0);
-                player_id = gui_label(ld, " ", GUI_SML, 0, 0);
-                date_id   = gui_label(ld, date_to_str(time(NULL)),
-                                      GUI_SML, 0, 0);
-
-                gui_filler(ld);
-
-                gui_set_trunc(name_id,   TRUNC_TAIL);
-                gui_set_trunc(player_id, TRUNC_TAIL);
-            }
-
-            if ((ld = gui_vstack(kd)))
-            {
-                gui_filler(ld);
-
-                gui_label(ld, _("Replay"), GUI_SML, gui_wht, gui_wht);
-                gui_label(ld, _("Player"), GUI_SML, gui_wht, gui_wht);
-                gui_label(ld, _("Date"),   GUI_SML, gui_wht, gui_wht);
-
-                gui_filler(ld);
-            }
-
-            gui_set_rect(kd, GUI_ALL);
+            view_id = gui_start_icon(kd, GUI_TRIANGLE_RIGHT, gui_grn, _("View"),
+                                     GUI_SML, DEMO_PLAY, 0);
+            gui_filler(kd);
         }
 
         gui_filler(jd);
@@ -279,7 +299,39 @@ static int gui_demo_status(int id)
     return jd;
 }
 
-static void gui_demo_update_status(int i)
+static void gui_demo_list_update(void)
+{
+    struct dir_item *item;
+    struct demo *demo;
+    int i;
+
+    for (i = 0; i < ARRAYSIZE(thumbs); i++)
+    {
+        if (!thumbs[i].row_id)
+            continue;
+
+        item = DIR_ITEM_GET(items, thumbs[i].item);
+        demo = item->data;
+
+        gui_set_label(thumbs[i].name_id, demo ? demo->name : base_name(item->path));
+
+        if (demo)
+        {
+            // const GLubyte *c = (demo->status == GAME_GOAL) ? gui_grn : gui_red;
+            // const char *dot = (demo->status == GAME_GOAL) ? GUI_CHECKMARK : GUI_CROSS;
+
+            gui_set_clock(thumbs[i].time_id, demo->timer);
+            // gui_set_color(thumbs[i].dot_id, c, c);
+            // gui_set_label(thumbs[i].dot_id, dot);
+        }
+        else
+        {
+            gui_set_clock(thumbs[i].time_id, -1);
+        }
+    }
+}
+
+static void gui_demo_details_update(int i)
 {
     const struct demo *d;
 
@@ -289,10 +341,22 @@ static void gui_demo_update_status(int i)
     d = DEMO_GET(items, i < total ? i : 0);
 
     if (!d)
+    {
+        gui_set_image(shot_id, NULL);
+        gui_set_label(name_id, _("INVALID REPLAY DATA"));
+        gui_set_color(name_id, gui_red, gui_red);
+        gui_set_label(date_id, "");
+        gui_set_label(player_id, "");
+        gui_set_label(status_id, "");
+        gui_set_count(coin_id, -1);
+        gui_set_clock(time_id, -1);
         return;
+    }
 
-    gui_set_label(name_id,   d->name);
-    gui_set_label(date_id,   date_to_str(d->date));
+    gui_set_image(shot_id,   d->shot);
+    gui_set_label(name_id, d->name);
+    gui_set_color(name_id, gui_yel, gui_wht);
+    gui_set_label(date_id,   date_to_str(d->date, DEMO_DATE_FORMAT));
     gui_set_label(player_id, d->player);
 
     if (d->status == GAME_GOAL)
@@ -307,18 +371,22 @@ static void gui_demo_update_status(int i)
 
 static void demo_select(int demo)
 {
-    gui_set_hilite(thumbs[selected % DEMO_STEP].thumb_id, 0);
-    selected = demo;
-    gui_set_hilite(thumbs[selected % DEMO_STEP].thumb_id, 1);
+    if (selected >= first && selected <= last && thumbs[selected % DEMO_STEP].row_id)
+        gui_set_hilite(thumbs[selected % DEMO_STEP].row_id, 0);
 
-    gui_demo_update_status(demo);
+    selected = demo;
+
+    if (selected >= first && selected <= last && thumbs[selected % DEMO_STEP].row_id)
+        gui_set_hilite(thumbs[selected % DEMO_STEP].row_id, 1);
+
+    gui_demo_details_update(demo);
 }
 
 /*---------------------------------------------------------------------------*/
 
 static int demo_gui(void)
 {
-    int id, jd;
+    int id, jd, kd;
 
     if (total)
     {
@@ -326,7 +394,7 @@ static int demo_gui(void)
         {
             if ((jd = gui_hstack(id)))
             {
-                gui_label(jd, _("Select Replay"), GUI_SML, 0,0);
+                gui_label(jd, _("Select Replay"), GUI_SML, 0, 0);
                 gui_filler(jd);
 
                 order_by_id = gui_state(jd, _("A-Z"), GUI_TNY, DEMO_ORDER_BY, 1);
@@ -341,19 +409,21 @@ static int demo_gui(void)
 
             if ((jd = gui_vstack(id)))
             {
-                gui_demo_thumbs(jd);
-
                 gui_space(jd);
 
-                gui_demo_status(jd);
+                if ((kd = gui_hstack(jd)))
+                {
+                    gui_demo_details(kd);
 
+                    gui_space(kd);
+
+                    gui_demo_list(kd);
+                }
             }
 
             gui_layout(id, 0, 0);
 
-            gui_demo_update_thumbs();
-            gui_demo_update_status(last_viewed);
-
+            gui_demo_list_update();
             demo_select(first);
         }
     }
@@ -368,6 +438,11 @@ static int demo_gui(void)
             gui_layout(id, 0, 0);
         }
     }
+
+    int active = gui_active();
+
+    if (gui_token(active) == DEMO_SELECT)
+        gui_demo_details_update(gui_value(active));
 
     return id;
 }
@@ -420,6 +495,42 @@ static int demo_leave(struct state *st, struct state *next, int id, int intent)
 static void demo_timer(int id, float dt)
 {
     gui_timer(id, dt);
+}
+
+static void demo_point(int id, int x, int y, int dx, int dy)
+{
+    int jd;
+
+    if ((jd = gui_point(id, x, y)))
+    {
+        const int token = gui_token(jd);
+        const int value = gui_value(jd);
+
+        if (token == DEMO_SELECT)
+            gui_demo_details_update(value);
+        else
+            gui_demo_details_update(selected);
+
+        gui_pulse(jd, 1.2f);
+    }
+}
+
+static void demo_stick(int id, int a, float v, int bump)
+{
+    int jd;
+
+    if ((jd = gui_stick(id, a, v, bump)))
+    {
+        const int token = gui_token(jd);
+        const int value = gui_value(jd);
+
+        if (token == DEMO_SELECT)
+            gui_demo_details_update(value);
+        else
+            gui_demo_details_update(selected);
+
+        gui_pulse(jd, 1.2f);
+    }
 }
 
 static int demo_keybd(int c, int d)
@@ -901,8 +1012,8 @@ struct state st_demo = {
     demo_leave,
     shared_paint,
     demo_timer,
-    shared_point,
-    shared_stick,
+    demo_point,
+    demo_stick,
     shared_angle,
     shared_click,
     demo_keybd,

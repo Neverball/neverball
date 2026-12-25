@@ -52,7 +52,7 @@ const GLubyte gui_grn2[4] = { 0x00, 0xFF, 0x00, 0x60 }; /* Tranparent green   */
 
 /*---------------------------------------------------------------------------*/
 
-#define WIDGET_MAX 256
+#define WIDGET_MAX 512
 
 #define GUI_FREE   0
 #define GUI_HARRAY 1
@@ -113,6 +113,7 @@ struct widget
     int     text_h;
 
     enum trunc trunc;
+    enum align align;
 
     float offset_init_x;
     float offset_init_y;
@@ -205,6 +206,48 @@ static void set_vert(struct vert *v, int x, int y,
 
 /*---------------------------------------------------------------------------*/
 
+/*
+ * Set color pointer for `draw_text()` or `draw_digit()`
+ */
+static void draw_enable_color(int text_id)
+{
+    size_t off = 0;
+
+    if (text_id >= 0)
+        off = (text_id * WIDGET_VERT + RECT_VERT) * sizeof (struct vert);
+
+    glColorPointer(4, GL_UNSIGNED_BYTE, sizeof (struct vert),
+                   (GLvoid *) (off + offsetof (struct vert, c)));
+}
+
+/*
+ * Set texcoord pointer for `draw_text()` or `draw_digit()`
+ */
+static void draw_enable_texcoord(int text_id)
+{
+    size_t off = 0;
+
+    if (text_id >= 0)
+        off = (text_id * WIDGET_VERT + RECT_VERT) * sizeof (struct vert);
+
+    glTexCoordPointer(2, GL_FLOAT, sizeof (struct vert),
+                      (GLvoid *) (off + offsetof (struct vert, u)));
+}
+
+/*
+ * Set vertex pointer for `draw_text()` or `draw_digit()`
+ */
+static void draw_enable_vertex(int text_id)
+{
+    size_t off = 0;
+
+    if (text_id >= 0)
+        off = (text_id * WIDGET_VERT + RECT_VERT) * sizeof (struct vert);
+
+    glVertexPointer(2, GL_SHORT, sizeof (struct vert),
+                      (GLvoid *) (off + offsetof (struct vert, p)));
+}
+
 static void draw_enable(GLboolean c, GLboolean u, GLboolean p)
 {
     glBindBuffer_(GL_ARRAY_BUFFER,         vert_vbo);
@@ -213,20 +256,17 @@ static void draw_enable(GLboolean c, GLboolean u, GLboolean p)
     if (c)
     {
         glEnableClientState(GL_COLOR_ARRAY);
-        glColorPointer   (4, GL_UNSIGNED_BYTE, sizeof (struct vert),
-                                  (GLvoid *) offsetof (struct vert, c));
+        draw_enable_color(-1);
     }
     if (u)
     {
         glEnableClientState(GL_TEXTURE_COORD_ARRAY);
-        glTexCoordPointer(2, GL_FLOAT,         sizeof (struct vert),
-                                  (GLvoid *) offsetof (struct vert, u));
+        draw_enable_texcoord(-1);
     }
     if (p)
     {
         glEnableClientState(GL_VERTEX_ARRAY);
-        glVertexPointer  (2, GL_SHORT,         sizeof (struct vert),
-                                  (GLvoid *) offsetof (struct vert, p));
+        draw_enable_vertex(-1);
     }
 }
 
@@ -239,6 +279,16 @@ static void draw_rect(int id)
 static void draw_text(int id)
 {
     glDrawArrays(GL_TRIANGLE_STRIP, id * WIDGET_VERT + RECT_VERT, TEXT_VERT);
+}
+
+static void draw_digit(int id)
+{
+    glBindTexture_(GL_TEXTURE_2D, widget[id].image);
+
+    draw_enable_texcoord(id);
+    draw_enable_vertex(id);
+
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, TEXT_VERT);
 }
 
 static void draw_image(int id)
@@ -373,6 +423,42 @@ static void gui_geom_text(int id, int x, int y, int w, int h,
     glBindBuffer_   (GL_ARRAY_BUFFER, 0);
 }
 
+
+static void gui_geom_color(int id, const GLubyte *c0, const GLubyte *c1)
+{
+    struct vert *v = vert_buf + id * WIDGET_VERT + RECT_VERT;
+
+    GLubyte color[4];
+
+    color[0] = gui_shd[0];
+    color[1] = gui_shd[1];
+    color[2] = gui_shd[2];
+    color[3] = c0[3] < 0xFF ? (GLubyte) (c0[3] * 0.5f) : gui_shd[3];
+
+    /* Upload only the colors. */
+
+    memset(v, 0, TEXT_VERT * sizeof (*v));
+
+    memcpy(v[0].c, color, 4);
+    memcpy(v[1].c, color, 4);
+    memcpy(v[2].c, color, 4);
+    memcpy(v[3].c, color, 4);
+
+    memcpy(v[4].c, c1, 4);
+    memcpy(v[5].c, c0, 4);
+    memcpy(v[6].c, c1, 4);
+    memcpy(v[7].c, c0, 4);
+
+    /* Copy this off to the VBO. */
+
+    glBindBuffer_   (GL_ARRAY_BUFFER, vert_vbo);
+    glBufferSubData_(GL_ARRAY_BUFFER,
+                     (id * WIDGET_VERT + RECT_VERT) * sizeof (struct vert),
+                                         TEXT_VERT  * sizeof (struct vert), v);
+    glBindBuffer_   (GL_ARRAY_BUFFER, 0);
+}
+
+
 static void gui_geom_image(int id, int x, int y, int w, int h, int f)
 {
     struct vert *v = vert_buf + id * WIDGET_VERT + RECT_VERT;
@@ -445,6 +531,11 @@ static void gui_geom_widget(int id, int flags)
     case GUI_BUTTON:
     case GUI_LABEL:
         // Handled by gui_render_text().
+        break;
+    
+    case GUI_COUNT:
+    case GUI_CLOCK:
+        gui_geom_color(id, c0, c1);
         break;
 
     default:
@@ -768,6 +859,7 @@ static int gui_widget(int pd, int type)
             widget[id].color1 = gui_wht;
             widget[id].scale  = 1.0f;
             widget[id].trunc  = TRUNC_NONE;
+            widget[id].align  = ALIGN_CENTER;
             widget[id].text_w = 0;
             widget[id].text_h = 0;
 
@@ -1024,7 +1116,10 @@ void gui_set_color(int id, const GLubyte *c0,
             widget[id].color0 = c0;
             widget[id].color1 = c1;
 
-            gui_geom_text(id, -w / 2, -h / 2, w, h, c0, c1);
+            if (widget[id].type == GUI_COUNT || widget[id].type == GUI_CLOCK)
+                gui_geom_color(id, c0, c1);
+            else
+                gui_geom_text(id, -w / 2, -h / 2, w, h, c0, c1);
         }
     }
 }
@@ -1127,6 +1222,12 @@ void gui_set_hidden(int id, int hidden)
 {
     if (id)
         widget[id].hidden = hidden ? 1u : 0;
+}
+
+void gui_set_align(int id, enum align align)
+{
+    if (id > 0 && id < WIDGET_MAX)
+        widget[id].align = align;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -2098,16 +2199,56 @@ static void gui_paint_image(int id)
     glPopMatrix();
 }
 
+static int gui_align_x(int id, int content_w)
+{
+    const int cx = widget[id].w / 2;
+
+    int ax = cx;
+
+    /* Calculate anchor position. */
+
+    switch (widget[id].align)
+    {
+        case ALIGN_CENTER:
+            /* That's the default.*/
+            break;
+
+        case ALIGN_LEFT:
+            ax = padding / 2 + content_w / 2;
+            ax = MIN(cx, ax);
+            break;
+
+        case ALIGN_RIGHT:
+            ax = widget[id].w - content_w / 2 - padding / 2;
+            ax = MAX(cx, ax);
+            break;
+    }
+
+    return ax;
+}
+
 static void gui_paint_count(int id)
 {
     int j, i = widget[id].size;
 
+    int content_w = 0;
+
+    for (j = widget[id].value; j > 0; j /= 10)
+        content_w += widget[digit_id[i][j % 10]].text_w;
+
+    content_w = content_w ? content_w : widget[digit_id[i][0]].text_w;
+
+    draw_enable_color(id);
+
     glPushMatrix();
     {
+        int px = gui_align_x(id, content_w);
+        int py = widget[id].h / 2;
+
         /* Translate to the widget center, and apply the pulse scale. */
 
-        glTranslatef((GLfloat) (widget[id].x + widget[id].w / 2 + widget[id].offset_x),
-                     (GLfloat) (widget[id].y + widget[id].h / 2 + widget[id].offset_y), 0.f);
+        glTranslatef((GLfloat) (widget[id].x + px + widget[id].offset_x),
+                     (GLfloat) (widget[id].y + py + widget[id].offset_y), 0.f);
 
         glScalef(widget[id].scale,
                  widget[id].scale,
@@ -2117,10 +2258,7 @@ static void gui_paint_count(int id)
         {
             /* Translate right by half the total width of the rendered value. */
 
-            GLfloat w = -widget[digit_id[i][0]].text_w * 0.5f;
-
-            for (j = widget[id].value; j; j /= 10)
-                w += widget[digit_id[i][j % 10]].text_w * 0.5f;
+            GLfloat w = (content_w - widget[digit_id[i][0]].text_w) * 0.5f;
 
             glTranslatef(w, 0.0f, 0.0f);
 
@@ -2130,8 +2268,7 @@ static void gui_paint_count(int id)
             {
                 int jd = digit_id[i][j % 10];
 
-                glBindTexture_(GL_TEXTURE_2D, widget[jd].image);
-                draw_text(jd);
+                draw_digit(jd);
                 glTranslatef((GLfloat) -widget[jd].text_w, 0.0f, 0.0f);
             }
         }
@@ -2139,11 +2276,12 @@ static void gui_paint_count(int id)
         {
             /* If the value is zero, just display a zero in place. */
 
-            glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][0]].image);
-            draw_text(digit_id[i][0]);
+            draw_digit(digit_id[i][0]);
         }
     }
     glPopMatrix();
+
+    draw_enable(GL_TRUE, GL_TRUE, GL_TRUE);
 }
 
 static void gui_paint_clock(int id)
@@ -2159,15 +2297,24 @@ static void gui_paint_clock(int id)
     GLfloat dx_large = (GLfloat) widget[digit_id[i][0]].text_w;
     GLfloat dx_small = (GLfloat) widget[digit_id[i][0]].text_w * 0.75f;
 
+    int content_w = widget[digit_id[i][0]].text_w * (mt > 0 ? 11 : 9) / 2;
+
+    int px = gui_align_x(id, content_w);
+    int py = widget[id].h / 2;
+
     if (widget[id].value < 0)
         return;
 
+    draw_enable_color(id);
+
     glPushMatrix();
     {
+        GLfloat w = (content_w - widget[digit_id[i][0]].text_w) * 0.5f;
+
         /* Translate to the widget center, and apply the pulse scale. */
 
-        glTranslatef((GLfloat) (widget[id].x + widget[id].w / 2 + widget[id].offset_x),
-                     (GLfloat) (widget[id].y + widget[id].h / 2 + widget[id].offset_y), 0.f);
+        glTranslatef((GLfloat) (widget[id].x + px + widget[id].offset_x),
+                     (GLfloat) (widget[id].y + py + widget[id].offset_y), 0.f);
 
         glScalef(widget[id].scale,
                  widget[id].scale,
@@ -2175,67 +2322,64 @@ static void gui_paint_clock(int id)
 
         /* Translate left by half the total width of the rendered value. */
 
-        if (mt > 0)
-            glTranslatef(-2.25f * dx_large, 0.0f, 0.0f);
-        else
-            glTranslatef(-1.75f * dx_large, 0.0f, 0.0f);
+        glTranslatef(-w, 0.0f, 0.0f);
 
         /* Render the minutes counter. */
 
         if (mt > 0)
         {
-            glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][mt]].image);
-            draw_text(digit_id[i][mt]);
+            draw_digit(digit_id[i][mt]);
             glTranslatef(dx_large, 0.0f, 0.0f);
         }
 
-        glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][mo]].image);
-        draw_text(digit_id[i][mo]);
+        draw_digit(digit_id[i][mo]);
         glTranslatef(dx_small, 0.0f, 0.0f);
 
         /* Render the colon. */
 
-        glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][10]].image);
-        draw_text(digit_id[i][10]);
+        draw_digit(digit_id[i][10]);
         glTranslatef(dx_small, 0.0f, 0.0f);
 
         /* Render the seconds counter. */
 
-        glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][st]].image);
-        draw_text(digit_id[i][st]);
+        draw_digit(digit_id[i][st]);
         glTranslatef(dx_large, 0.0f, 0.0f);
 
-        glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][so]].image);
-        draw_text(digit_id[i][so]);
+        draw_digit(digit_id[i][so]);
         glTranslatef(dx_small, 0.0f, 0.0f);
 
         /* Render hundredths counter half size. */
 
         glScalef(0.5f, 0.5f, 1.0f);
 
-        glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][ht]].image);
-        draw_text(digit_id[i][ht]);
+        draw_digit(digit_id[i][ht]);
         glTranslatef(dx_large, 0.0f, 0.0f);
 
-        glBindTexture_(GL_TEXTURE_2D, widget[digit_id[i][ho]].image);
-        draw_text(digit_id[i][ho]);
+        draw_digit(digit_id[i][ho]);
     }
     glPopMatrix();
+
+    draw_enable(GL_TRUE, GL_TRUE, GL_TRUE);
 }
 
 static void gui_paint_label(int id)
 {
+    int px, py;
+
     /* Short-circuit empty labels. */
 
     if (widget[id].image == 0)
         return;
 
+    px = gui_align_x(id, widget[id].text_w);
+    py = widget[id].h / 2;
+
     /* Draw the widget text box, textured using the glyph. */
 
     glPushMatrix();
     {
-        glTranslatef((GLfloat) (widget[id].x + widget[id].w / 2 + widget[id].offset_x),
-                     (GLfloat) (widget[id].y + widget[id].h / 2 + widget[id].offset_y), 0.f);
+        glTranslatef((GLfloat) (widget[id].x + px + widget[id].offset_x),
+                     (GLfloat) (widget[id].y + py + widget[id].offset_y), 0.f);
 
         glScalef(widget[id].scale,
                  widget[id].scale,

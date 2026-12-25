@@ -78,6 +78,13 @@ enum trunc
     TRUNC_TAIL
 };
 
+enum align
+{
+    ALIGN_CENTER,
+    ALIGN_LEFT,
+    ALIGN_RIGHT,
+};
+
 #define GUI_ELLIPSIS "…"
 #define GUI_ARROW_DN "⬇"
 #define GUI_CHECKMARK "✔"
@@ -90,6 +97,7 @@ enum trunc
 #define GUI_FISHEYE "◉"
 #define GUI_GEAR "⚙"
 #define GUI_STAR "★"
+#define GUI_CIRCLE "●"
 
 /*---------------------------------------------------------------------------*/
 
@@ -115,6 +123,7 @@ void gui_set_rect(int, int);
 void gui_clr_rect(int);
 void gui_set_cursor(int);
 void gui_set_hidden(int id, int hidden);
+void gui_set_align(int id, enum align);
 
 /*---------------------------------------------------------------------------*/
 

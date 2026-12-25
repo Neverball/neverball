@@ -74,7 +74,7 @@ void log_init(const char *name, const char *path)
             /* Printed on first message. */
 
             sprintf(log_header, "%s - %s",
-                    date_to_str(time(NULL)),
+                    date_to_str(time(NULL), NULL),
                     name);
         }
         else

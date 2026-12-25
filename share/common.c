@@ -178,10 +178,10 @@ time_t make_time_from_utc(struct tm *tm)
     return mktime(&local);
 }
 
-const char *date_to_str(time_t i)
+const char *date_to_str(time_t i, const char *fmt)
 {
-    static char str[sizeof ("YYYY-mm-dd HH:MM:SS")];
-    strftime(str, sizeof (str), "%Y-%m-%d %H:%M:%S", localtime(&i));
+    static char str[MAXSTR];
+    strftime(str, sizeof (str), fmt && *fmt ? fmt : "%Y-%m-%d %H:%M:%S", localtime(&i));
     return str;
 }
 
