@@ -599,15 +599,22 @@ clean : clean-src
 #------------------------------------------------------------------------------
 
 DOCKER_BUILD_ARGS :=
+DOCKER_RUN_ARGS   :=
 
 # Match container UID/GID to host user on Linux; macOS Docker Desktop handles mapping.
 ifeq ($(shell uname), Linux)
 	DOCKER_BUILD_ARGS += --build-arg USER_UID=$$(id -u) --build-arg USER_GID=$$(id -g)
 endif
 
+# Forward host CA bundle when set so git and Emscripten ports trust custom proxies.
+ifneq ($(strip $(SSL_CERT_FILE)),)
+	DOCKER_BUILD_ARGS += --secret id=ca_bundle,src="$(SSL_CERT_FILE)"
+	DOCKER_RUN_ARGS   += -v "$(SSL_CERT_FILE):/etc/ssl/certs/ca-certificates.crt:ro" -e SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+endif
+
 web : sols
 	docker build $(DOCKER_BUILD_ARGS) -t neverball-emscripten emscripten
-	docker run --rm -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/ball.mk BUILD=$(BUILD) $(if $(PACKAGE_BASE_URL),PACKAGE_BASE_URL=$(PACKAGE_BASE_URL))
+	docker run --rm $(DOCKER_RUN_ARGS) -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/ball.mk BUILD=$(BUILD) $(if $(PACKAGE_BASE_URL),PACKAGE_BASE_URL=$(PACKAGE_BASE_URL))
 
 BG_MAPS := data/geom/back/back.map $(wildcard data/map-back/*.map)
 BG_SOLS := $(BG_MAPS:%.map=%.sol)
@@ -617,7 +624,7 @@ bg-data : $(BG_SOLS)
 
 bg-web : bg-data
 	docker build $(DOCKER_BUILD_ARGS) -t neverball-emscripten emscripten
-	docker run --rm -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/bg.mk BUILD=$(BUILD)
+	docker run --rm $(DOCKER_RUN_ARGS) -v "$(CURDIR):/src" -w /src neverball-emscripten make -j$$(nproc) -f emscripten/bg.mk BUILD=$(BUILD)
 
 WEBSITE_DIR ?= ../neverball-website
 

@@ -15,7 +15,9 @@ RUN \
     apt-get install -y less ffmpeg libpng-dev libjpeg-dev pkg-config
 
 COPY ./install-gl4es.sh /tmp/install-gl4es
-RUN \
+# Use optional host CA secret for git clone behind custom proxies.
+RUN --mount=type=secret,id=ca_bundle \
+    if [ -s /run/secrets/ca_bundle ]; then export GIT_SSL_CAINFO=/run/secrets/ca_bundle; fi && \
     chmod +x /tmp/install-gl4es && \
     /tmp/install-gl4es && \
     chown -R emscripten:emscripten "$GL4ES_DIR" && \
