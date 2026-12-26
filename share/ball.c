@@ -376,14 +376,11 @@ void ball_draw(struct s_rend *rend,
 {
     /* Compute transforms for ball and pendulum billboards. */
 
-    float ball_T[16], ball_bill_M[16];
-    float pend_T[16], pend_bill_M[16];
+    float ball_bill_M[16];
+    float pend_bill_M[16];
 
-    m_xps(ball_T, ball_M);
-    m_xps(pend_T, pend_M);
-
-    m_mult(ball_bill_M, ball_T, bill_M);
-    m_mult(pend_bill_M, pend_T, bill_M);
+    m_bill(ball_bill_M, ball_M, bill_M);
+    m_bill(pend_bill_M, pend_M, bill_M);
 
     /* Go to GREAT pains to ensure all layers are drawn back-to-front. */
 
