@@ -136,6 +136,8 @@ void   m_basis(float *, const float e0[3],
 void   m_xlt(float *, const float *);
 void   m_scl(float *, const float *);
 void   m_rot(float *, const float *, float);
+void   m_quat(float *, const float *);
+void   m_bill(float *, const float *, const float *);
 
 void   m_mult(float *, const float *, const float *);
 void   m_pxfm(float *, const float *, const float *);

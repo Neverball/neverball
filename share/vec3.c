@@ -191,6 +191,55 @@ void m_rot(float *M, const float *v, float a)
     M[F] = 1.f;
 }
 
+/*
+ * Build a column-major 4x4 rotation matrix from a quaternion.
+ */
+void m_quat(float *M, const float *q)
+{
+    float r[4];
+    float x2, y2, z2;
+    float xy, xz, yz;
+    float wx, wy, wz;
+
+    q_nrm(r, q);
+
+    x2 = 2.0f * r[1] * r[1];
+    y2 = 2.0f * r[2] * r[2];
+    z2 = 2.0f * r[3] * r[3];
+
+    xy = 2.0f * r[1] * r[2];
+    xz = 2.0f * r[1] * r[3];
+    yz = 2.0f * r[2] * r[3];
+
+    wx = 2.0f * r[0] * r[1];
+    wy = 2.0f * r[0] * r[2];
+    wz = 2.0f * r[0] * r[3];
+
+    M[0] = 1.0f - y2 - z2; M[4] =        xy - wz; M[8] =        xz + wy; M[C] = 0.0f;
+    M[1] =        xy + wz; M[5] = 1.0f - x2 - z2; M[9] =        yz - wx; M[D] = 0.0f;
+    M[2] =        xz - wy; M[6] =        yz + wx; M[A] = 1.0f - x2 - y2; M[E] = 0.0f;
+    M[3] =           0.0f; M[7] =           0.0f; M[B] =           0.0f; M[F] = 1.0f;
+}
+
+/*
+ * Compute an entity-local billboard matrix M = R^T * V cancelling entity
+ * rotation R. Safe when M aliases R or V; stores R^T when V is NULL.
+ */
+void m_bill(float *M, const float *R, const float *V)
+{
+    float T[16], P[16];
+
+    m_xps(T, R);
+
+    if (V)
+    {
+        m_mult(P, T, V);
+        m_cpy(M, P);
+    }
+    else
+        m_cpy(M, T);
+}
+
 /*---------------------------------------------------------------------------*/
 
 void m_mult(float *M, const float *N, const float *O)
