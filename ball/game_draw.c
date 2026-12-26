@@ -64,7 +64,7 @@ static void game_draw_items(struct s_rend *rend,
     {
         struct v_item *hp = &vary->hv[hi];
 
-        float item_p[3], item_e[4], u[3], a;
+        float item_p[3], item_e[4], R[16], B[16];
 
         /* Skip picked up items. */
 
@@ -74,16 +74,19 @@ static void game_draw_items(struct s_rend *rend,
         sol_entity_p(item_p, vary, hp->mi, hp->mj);
         sol_entity_e(item_e, vary, hp->mi, hp->mj);
 
-        q_as_axisangle(item_e, u, &a);
+        /* Cancel entity rotation in the billboard matrix. */
+
+        m_quat(R, item_e);
+        m_bill(B, R, bill_M);
 
         /* Draw model. */
 
         glPushMatrix();
         {
             glTranslatef(item_p[0], item_p[1], item_p[2]);
-            glRotatef(V_DEG(a), u[0], u[1], u[2]);
+            glMultMatrixf(R);
             glTranslatef(hp->p[0], hp->p[1], hp->p[2]);
-            item_draw(rend, hp, bill_M, t);
+            item_draw(rend, hp, bill_M ? B : NULL, t);
         }
         glPopMatrix();
     }
