@@ -3,5 +3,5 @@ ambient   0.0 0.0 0.0 0.0
 specular  0.0 0.0 0.0 0.0
 emissive  0.0 0.0 0.0 0.0
 shininess 0.0
-flags     additive lit particle
+flags     additive sparkle particle
 angle     0.0
