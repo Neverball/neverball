@@ -146,10 +146,10 @@ static int gui_demo_list(int id)
             {
                 if ((kd = gui_hstack(jd)))
                 {
-                    // row->dot_id = gui_label(kd, GUI_CROSS, GUI_TNY,
+                    // row->dot_id = gui_label(kd, GUI_CROSS, GUI_SM2,
                     //                         gui_red, gui_red);
 
-                    row->time_id = gui_clock(kd, 35000, GUI_TNY);
+                    row->time_id = gui_clock(kd, 35000, GUI_SM2);
 
                     gui_set_color(row->time_id, gui_wht, gui_wht);
 
@@ -213,7 +213,7 @@ static int gui_demo_details(int id)
 
         if ((kd = gui_vstack(jd)))
         {
-            if ((name_id = gui_label(kd, " ", GUI_TNY, gui_yel, gui_wht)))
+            if ((name_id = gui_label(kd, " ", GUI_SM2, gui_yel, gui_wht)))
             {
                 gui_set_trunc(name_id, TRUNC_TAIL);
                 gui_set_align(name_id, ALIGN_LEFT);
@@ -230,9 +230,9 @@ static int gui_demo_details(int id)
             {
                 if ((md = gui_hstack(ld)))
                 {
-                    coin_id = gui_count(md, 123, GUI_TNY);
+                    coin_id = gui_count(md, 123, GUI_SM2);
 
-                    nd = gui_label(md, _("Coins"), GUI_TNY, 0, 0);
+                    nd = gui_label(md, _("Coins"), GUI_SM2, 0, 0);
                     gui_set_fill(nd);
 
                     gui_set_color(coin_id, gui_wht, gui_wht);
@@ -243,9 +243,9 @@ static int gui_demo_details(int id)
 
                 if ((md = gui_hstack(ld)))
                 {
-                    time_id = gui_clock(md, 35000, GUI_TNY);
+                    time_id = gui_clock(md, 35000, GUI_SM2);
 
-                    nd = gui_label(md, _("Time"), GUI_TNY, 0, 0);
+                    nd = gui_label(md, _("Time"), GUI_SM2, 0, 0);
                     gui_set_fill(nd);
 
                     gui_set_color(time_id, gui_wht, gui_wht);
@@ -254,7 +254,7 @@ static int gui_demo_details(int id)
 
             if ((ld = gui_hstack(kd)))
             {
-                if ((status_id = gui_label(ld, status, GUI_TNY, gui_red, gui_red)))
+                if ((status_id = gui_label(ld, status, GUI_SM2, gui_red, gui_red)))
                 {
                     gui_set_align(status_id, ALIGN_RIGHT);
                     gui_set_fill(status_id);
@@ -262,13 +262,13 @@ static int gui_demo_details(int id)
 
                 gui_space(ld);
 
-                if ((md = gui_label(ld, _("Status"), GUI_TNY, 0, 0)))
+                if ((md = gui_label(ld, _("Status"), GUI_SM2, 0, 0)))
                     gui_set_align(md, ALIGN_LEFT);
             }
 
             if ((ld = gui_hstack(kd)))
             {
-                if ((player_id = gui_label(ld, " ", GUI_TNY, gui_wht, gui_wht)))
+                if ((player_id = gui_label(ld, " ", GUI_SM2, gui_wht, gui_wht)))
                 {
                     gui_set_trunc(player_id, TRUNC_TAIL);
                     gui_set_align(player_id, ALIGN_RIGHT);
@@ -277,7 +277,7 @@ static int gui_demo_details(int id)
 
                 gui_space(ld);
 
-                if ((md = gui_label(ld, _("Player"), GUI_TNY, 0, 0)))
+                if ((md = gui_label(ld, _("Player"), GUI_SM2, 0, 0)))
                     gui_set_align(md, ALIGN_LEFT);
             }
 
