@@ -410,29 +410,37 @@ struct state st_conf_gameplay = {
 
 /*---------------------------------------------------------------------------*/
 
-static int mouse_id[11];
-
 /*
- * This maps mouse_sense 300 (default) to the 7th of an 11 button
- * series. Effectively there are more options for a lower-than-default
- * sensitivity than for a higher one.
+ * Map mouse_sense values to [0, 10], with 300 (default) at index 6.
+ * A higher mouse_sense value means lower sensitivity, so lower indices
+ * hold larger values and more steps remain below the default than above.
  */
 
-#define MOUSE_RANGE_MIN  100
-#define MOUSE_RANGE_INC  50
-#define MOUSE_RANGE_MAX (MOUSE_RANGE_MIN + (MOUSE_RANGE_INC * 10))
+static const int mouse_range[11] = {
+    1600, 1200, 900, 700, 500, 400, 300, 225, 175, 125, 80
+};
 
-/*
- * Map mouse_sense values to [0, 10]. A higher mouse_sense value means
- * lower sensitivity, thus counter-intuitively, 0 maps to the higher
- * value.
- */
+static int mouse_id[ARRAYSIZE(mouse_range)];
 
-#define MOUSE_RANGE_MAP(m) \
-    CLAMP(0, (MOUSE_RANGE_MAX - m) / MOUSE_RANGE_INC, 10)
+static int mouse_range_map(int m)
+{
+    int best = 0;
+    int best_diff = abs(mouse_range[0] - m);
+    int i;
 
-#define MOUSE_RANGE_UNMAP(i) \
-    (MOUSE_RANGE_MAX - (i * MOUSE_RANGE_INC))
+    for (i = 1; i < (int) ARRAYSIZE(mouse_range); i++)
+    {
+        int diff = abs(mouse_range[i] - m);
+
+        if (diff < best_diff)
+        {
+            best_diff = diff;
+            best = i;
+        }
+    }
+
+    return best;
+}
 
 enum
 {
@@ -446,7 +454,7 @@ static struct state *controls_back;
 
 static int controls_action(int tok, int val)
 {
-    int mouse = MOUSE_RANGE_MAP(config_get_d(CONFIG_MOUSE_SENSE));
+    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
     int r = 1;
 
     audio_play(AUD_MENU, 1.0f);
@@ -459,7 +467,7 @@ static int controls_action(int tok, int val)
         break;
 
     case CONTROLS_MOUSE_SENSE:
-        config_set_d(CONFIG_MOUSE_SENSE, MOUSE_RANGE_UNMAP(val));
+        config_set_d(CONFIG_MOUSE_SENSE, mouse_range[val]);
 
         gui_toggle(mouse_id[val]);
         gui_toggle(mouse_id[mouse]);
@@ -484,7 +492,7 @@ static int controls_action(int tok, int val)
 static int controls_gui(void)
 {
     int id;
-    int mouse = MOUSE_RANGE_MAP(config_get_d(CONFIG_MOUSE_SENSE));
+    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
 
     if ((id = gui_vstack(0)))
     {
