@@ -23,6 +23,7 @@
 #include "gui.h"
 #include "transition.h"
 #include "log.h"
+#include "key.h"
 
 /*---------------------------------------------------------------------------*/
 
@@ -105,6 +106,68 @@ static int bump_stick(int a)
 
 /*---------------------------------------------------------------------------*/
 
+static int  keybd_raw;
+static char key_pressed[4];
+static char key_active[4];
+
+static const int key_other[4] = { 1, 0, 3, 2 };
+
+static const int *key_axis[4] = {
+    &CONFIG_JOYSTICK_AXIS_Y0,
+    &CONFIG_JOYSTICK_AXIS_Y0,
+    &CONFIG_JOYSTICK_AXIS_X0,
+    &CONFIG_JOYSTICK_AXIS_X0
+};
+
+static const float key_tilt[4] = { -1.0f, +1.0f, -1.0f, +1.0f };
+
+static int key_dir(int c)
+{
+    if (config_tst_d(CONFIG_KEY_FORWARD,  c))
+        return 0;
+    if (config_tst_d(CONFIG_KEY_BACKWARD, c))
+        return 1;
+    if (config_tst_d(CONFIG_KEY_LEFT,     c))
+        return 2;
+    if (config_tst_d(CONFIG_KEY_RIGHT,    c))
+        return 3;
+
+    return -1;
+}
+
+static void key_stick(int dir, int d)
+{
+    if (d)
+    {
+        /* Ignore auto-repeat on direction keys. */
+
+        if (key_pressed[dir])
+            return;
+
+        key_pressed[dir] = 1;
+        key_active[dir]  = 1;
+
+        st_stick(config_get_d(*key_axis[dir]), key_tilt[dir]);
+    }
+    else
+    {
+        int was_active = key_active[dir];
+
+        key_pressed[dir] = 0;
+        key_active[dir]  = 0;
+
+        if (was_active)
+        {
+            if (key_active[key_other[dir]])
+                st_stick(config_get_d(*key_axis[dir]), -key_tilt[dir]);
+            else
+                st_stick(config_get_d(*key_axis[dir]), 0.0f);
+        }
+    }
+}
+
+/*---------------------------------------------------------------------------*/
+
 static float         state_time;
 static int           state_drawn;
 static struct state *state;
@@ -134,6 +197,7 @@ static int goto_state_intent(struct state *st, int intent)
     state       = st;
     state_time  = 0;
     state_drawn = 0;
+    keybd_raw   = 0;
 
     memset(&stick_cache, 0, sizeof (stick_cache));
     stick_count = 0;
@@ -201,13 +265,14 @@ void st_timer(float dt)
     if (state && state->timer)
         state->timer(state->gui_id, dt);
 
-    for (i = 0; i < stick_count; i++)
+    for (i = 0; i < stick_count && !keybd_raw; i++)
     {
         struct stick_cache *sc = &stick_cache[i];
 
         if (sc->t > 0.0f && state_time >= sc->t)
         {
-            state->stick(state->gui_id, sc->a, sc->v, 1);
+            if (state && state->stick)
+                state->stick(state->gui_id, sc->a, sc->v, 1);
             sc->t = state_time + STICK_REPEAT_TIME;
         }
     }
@@ -283,14 +348,69 @@ int st_click(int b, int d)
     return (state && state->click) ? state->click(b, d) : 1;
 }
 
-int st_keybd(int c, int d)
-{
-    return (state && state->keybd) ? state->keybd(c, d) : 1;
-}
-
 int st_buttn(int b, int d)
 {
     return (state && state->buttn) ? state->buttn(b, d) : 1;
+}
+
+void st_keybd_raw(int raw)
+{
+    int i;
+
+    raw = raw ? 1 : 0;
+
+    if (keybd_raw == raw)
+        return;
+
+    keybd_raw = raw;
+
+    /* Stop stick repeat across mode changes. */
+
+    for (i = 0; i < stick_count; i++)
+        stick_cache[i].t = 0.0f;
+
+    if (keybd_raw)
+    {
+        /* Clear active keyboard axes so they cannot stick or block bumps. */
+
+        for (i = 0; i < ARRAYSIZE(key_active); i++)
+        {
+            if (key_active[i])
+            {
+                key_active[i] = 0;
+                cache_stick(config_get_d(*key_axis[i]), 0.0f, 0.0f);
+            }
+        }
+    }
+}
+
+int st_keybd(int c, int d)
+{
+    int dir = key_dir(c);
+
+    if (keybd_raw)
+    {
+        if (dir != -1)
+            key_pressed[dir] = d ? 1 : 0;
+    }
+    else if (!KEY_IS_PAUSE(c))
+    {
+        /* Translate Enter and direction keys into gamepad events. */
+
+        if (c == SDLK_RETURN || c == SDLK_KP_ENTER)
+            return st_buttn(config_get_d(CONFIG_JOYSTICK_BUTTON_A), d) != 0;
+
+        if (dir != -1)
+        {
+            key_stick(dir, d);
+            return 1;
+        }
+    }
+
+    if (state && state->keybd)
+        return state->keybd(c, d) != 0;
+
+    return 1;
 }
 
 int st_touch(const SDL_TouchFingerEvent *event)

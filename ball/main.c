@@ -241,28 +241,10 @@ static void toggle_wire(void)
 
 /*---------------------------------------------------------------------------*/
 
-/*
- * Track held direction keys.
- */
-static char key_pressed[4];
-
-static const int key_other[4] = { 1, 0, 3, 2 };
-
-static const int *key_axis[4] = {
-    &CONFIG_JOYSTICK_AXIS_Y0,
-    &CONFIG_JOYSTICK_AXIS_Y0,
-    &CONFIG_JOYSTICK_AXIS_X0,
-    &CONFIG_JOYSTICK_AXIS_X0
-};
-
-static const float key_tilt[4] = { -1.0f, +1.0f, -1.0f, +1.0f };
-
 static int handle_key_dn(SDL_Event *e)
 {
     int d = 1;
     int c = e->key.keysym.sym;
-
-    int dir = -1;
 
     /* SDL made me do it. */
 #ifdef __APPLE__
@@ -274,12 +256,8 @@ static int handle_key_dn(SDL_Event *e)
         return 0;
 #endif
 
-    if (KEY_IS_PAUSE(c))
-    {
-        if (e->key.repeat)
-            return d;
-        return st_keybd(c, 1);
-    }
+    if (KEY_IS_PAUSE(c) && e->key.repeat)
+        return d;
 
     switch (c)
     {
@@ -300,36 +278,11 @@ static int handle_key_dn(SDL_Event *e)
             mtrl_reload();
         }
         break;
-    case SDLK_RETURN:
-    case SDLK_KP_ENTER:
-        d = st_buttn(config_get_d(CONFIG_JOYSTICK_BUTTON_A), 1);
-        break;
     case KEY_FULLSCREEN:
         video_fullscreen(!config_get_d(CONFIG_FULLSCREEN));
         break;
-
     default:
-        if (config_tst_d(CONFIG_KEY_FORWARD,  c))
-            dir = 0;
-        else if (config_tst_d(CONFIG_KEY_BACKWARD, c))
-            dir = 1;
-        else if (config_tst_d(CONFIG_KEY_LEFT, c))
-            dir = 2;
-        else if (config_tst_d(CONFIG_KEY_RIGHT, c))
-            dir = 3;
-
-        if (dir != -1)
-        {
-            /* Ignore auto-repeat on direction keys. */
-
-            if (e->key.repeat)
-                break;
-
-            key_pressed[dir] = 1;
-            st_stick(config_get_d(*key_axis[dir]), key_tilt[dir]);
-        }
-        else
-            d = st_keybd(e->key.keysym.sym, 1);
+        d = st_keybd(c, 1);
     }
 
     return d;
@@ -337,44 +290,7 @@ static int handle_key_dn(SDL_Event *e)
 
 static int handle_key_up(SDL_Event *e)
 {
-    int d = 1;
-    int c = e->key.keysym.sym;
-
-    int dir = -1;
-
-    if (KEY_IS_PAUSE(c))
-        return st_keybd(c, 0);
-
-    switch (c)
-    {
-    case SDLK_RETURN:
-    case SDLK_KP_ENTER:
-        d = st_buttn(config_get_d(CONFIG_JOYSTICK_BUTTON_A), 0);
-        break;
-    default:
-        if (config_tst_d(CONFIG_KEY_FORWARD, c))
-            dir = 0;
-        else if (config_tst_d(CONFIG_KEY_BACKWARD, c))
-            dir = 1;
-        else if (config_tst_d(CONFIG_KEY_LEFT, c))
-            dir = 2;
-        else if (config_tst_d(CONFIG_KEY_RIGHT, c))
-            dir = 3;
-
-        if (dir != -1)
-        {
-            key_pressed[dir] = 0;
-
-            if (key_pressed[key_other[dir]])
-                st_stick(config_get_d(*key_axis[dir]), -key_tilt[dir]);
-            else
-                st_stick(config_get_d(*key_axis[dir]), 0.0f);
-        }
-        else
-            d = st_keybd(e->key.keysym.sym, 0);
-    }
-
-    return d;
+    return st_keybd(e->key.keysym.sym, 0);
 }
 
 #ifdef __EMSCRIPTEN__

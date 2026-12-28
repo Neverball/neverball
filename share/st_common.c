@@ -891,6 +891,12 @@ static void joystick_set_option(int index, int value)
     }
 }
 
+static void joystick_set_modal(int modal)
+{
+    joystick_modal = modal;
+    st_keybd_raw(modal != 0);
+}
+
 static int joystick_action(int tok, int val)
 {
     audio_play(AUD_MENU, 1.0f);
@@ -900,7 +906,7 @@ static int joystick_action(int tok, int val)
         case GUI_BACK:
             if (joystick_modal)
             {
-                joystick_modal = 0;
+                joystick_set_modal(0);
             }
             else
             {
@@ -911,7 +917,7 @@ static int joystick_action(int tok, int val)
 
         case JOYSTICK_ASSIGN_BUTTON:
         case JOYSTICK_ASSIGN_AXIS:
-            joystick_modal = tok;
+            joystick_set_modal(tok);
             joystick_option_index = val;
             break;
     }
@@ -991,7 +997,7 @@ static int joystick_enter(struct state *st, struct state *prev, int intent)
 
     conf_common_init(joystick_action);
 
-    joystick_modal = 0;
+    joystick_set_modal(0);
 
     joystick_modal_button_id = joystick_modal_button_gui();
     joystick_modal_axis_id = joystick_modal_axis_gui();
@@ -1001,6 +1007,8 @@ static int joystick_enter(struct state *st, struct state *prev, int intent)
 
 static int joystick_leave(struct state *st, struct state *next, int id, int intent)
 {
+    joystick_set_modal(0);
+
     gui_delete(joystick_modal_button_id);
     gui_delete(joystick_modal_axis_id);
 
@@ -1018,6 +1026,19 @@ static void joystick_paint(int id, float t)
         gui_paint(joystick_modal_axis_id);
 }
 
+static int joystick_keybd(int c, int d)
+{
+    if (joystick_modal)
+    {
+        if (d && c == KEY_EXIT)
+            return joystick_action(GUI_BACK, 0);
+
+        return 1;
+    }
+
+    return common_keybd(c, d);
+}
+
 static int joystick_buttn(int b, int d)
 {
     if (d)
@@ -1025,7 +1046,7 @@ static int joystick_buttn(int b, int d)
         if (joystick_modal == JOYSTICK_ASSIGN_BUTTON)
         {
             joystick_set_option(joystick_option_index, b);
-            joystick_modal = 0;
+            joystick_set_modal(0);
             return 1;
         }
         else if (joystick_modal)
@@ -1033,7 +1054,7 @@ static int joystick_buttn(int b, int d)
             /* Allow backing out of other modal types with B. */
 
             if (config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
-                joystick_modal = 0;
+                joystick_set_modal(0);
 
             return 1;
         }
@@ -1049,7 +1070,7 @@ static void joystick_stick(int id, int a, float v, int bump)
         if (bump)
         {
             joystick_set_option(joystick_option_index, a);
-            joystick_modal = 0;
+            joystick_set_modal(0);
         }
 
         return;
@@ -1157,7 +1178,7 @@ struct state st_joystick = {
     joystick_stick,
     NULL,
     common_click,
-    common_keybd,
+    joystick_keybd,
     joystick_buttn
 };
 

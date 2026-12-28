@@ -39,6 +39,7 @@ void st_angle(float, float);
 void st_wheel(int, int);
 int  st_click(int, int);
 int  st_keybd(int, int);
+void st_keybd_raw(int);
 int  st_buttn(int, int);
 int  st_touch(const SDL_TouchFingerEvent *);
 
