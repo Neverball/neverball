@@ -994,9 +994,9 @@ static int flyby_buttn(int b, int d)
 
 /*---------------------------------------------------------------------------*/
 
-static int stroke_rotate = 0;
+static float stroke_rotate = 0.0f;
 static int stroke_rotate_alt = 0;
-static int stroke_mag = 0;
+static float stroke_mag = 0.0f;
 
 static SDL_FingerID stroke_touch_finger = -1;
 static float stroke_touch_ox = 0.0f, stroke_touch_oy = 0.0f;
@@ -1034,8 +1034,8 @@ static int stroke_leave(struct state *st, struct state *next, int id, int intent
     putt_hud_free();
     video_clr_grab();
     config_set_d(CONFIG_CAMERA, 0);
-    stroke_rotate = 0;
-    stroke_mag = 0;
+    stroke_rotate = 0.0f;
+    stroke_mag = 0.0f;
     stroke_touch_reset();
     return 0;
 }
@@ -1053,12 +1053,14 @@ static void stroke_timer(int id, float dt)
     float k;
 
     if (SDL_GetModState() & KMOD_SHIFT || stroke_rotate_alt)
-        k = 0.25;
+        k = 0.25f;
     else
-        k = 1.0;
+        k = 1.0f;
 
-    putt_set_rot(stroke_rotate * k);
-    putt_set_mag(stroke_mag * k);
+    const float scale = k * dt * (float) config_get_d(CONFIG_PUTT_STROKE_RATE);
+
+    putt_set_rot(stroke_rotate * scale);
+    putt_set_mag(stroke_mag * scale);
 
     putt_update_view(dt);
     putt_step(g, dt);
@@ -1068,16 +1070,16 @@ static void stroke_timer(int id, float dt)
 
 static void stroke_point(int id, int x, int y, int dx, int dy)
 {
-    putt_set_rot(dx);
-    putt_set_mag(dy);
+    putt_set_rot((float) dx);
+    putt_set_mag((float) dy);
 }
 
 static void stroke_stick(int id, int a, float v, int bump)
 {
     if      (config_tst_d(CONFIG_JOYSTICK_AXIS_X0, a))
-        stroke_rotate = 6 * v;
+        stroke_rotate = 6.0f * v;
     else if (config_tst_d(CONFIG_JOYSTICK_AXIS_Y0, a))
-        stroke_mag = -6 * v;
+        stroke_mag = -6.0f * v;
 }
 
 static int stroke_click(int b, int d)
@@ -1130,8 +1132,8 @@ static int stroke_touch(const SDL_TouchFingerEvent *event)
             stroke_touch_rb = s * 0.15f;
             stroke_touch_rk = stroke_touch_rb * 0.40f;
 
-            stroke_rotate = 0;
-            stroke_mag = 0;
+            stroke_rotate = 0.0f;
+            stroke_mag = 0.0f;
 
             putt_hud_joystick_set(1, stroke_touch_ox, stroke_touch_oy,
                                   stroke_touch_kx, stroke_touch_ky,
@@ -1167,8 +1169,8 @@ static int stroke_touch(const SDL_TouchFingerEvent *event)
             if (fabsf(ny) < 0.08f) ny = 0.0f;
 
             const float sign = config_get_d(CONFIG_TOUCH_ROTATE_INVERT) ? -1.0f : +1.0f;
-            stroke_rotate = (int) (sign * 10.0f * nx);
-            stroke_mag    = (int) (+8.0f * ny);
+            stroke_rotate = sign * 10.0f * nx;
+            stroke_mag    = +8.0f * ny;
 
             putt_hud_joystick_set(1, stroke_touch_ox, stroke_touch_oy,
                                   stroke_touch_kx, stroke_touch_ky,
@@ -1182,8 +1184,8 @@ static int stroke_touch(const SDL_TouchFingerEvent *event)
             const int was_tap = !stroke_touch_moved;
 
             stroke_touch_reset();
-            stroke_rotate = 0;
-            stroke_mag = 0;
+            stroke_rotate = 0.0f;
+            stroke_mag = 0.0f;
 
             if (was_tap)
                 return goto_state(&st_putt_roll);

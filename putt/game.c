@@ -589,9 +589,9 @@ void putt_putt(void)
 
 /*---------------------------------------------------------------------------*/
 
-void putt_set_rot(int d)
+void putt_set_rot(float d)
 {
-    view_a += (float) (30.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
+    view_a += (30.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
 }
 
 void putt_clr_mag(void)
@@ -599,9 +599,9 @@ void putt_clr_mag(void)
     view_m = 1.f;
 }
 
-void putt_set_mag(int d)
+void putt_set_mag(float d)
 {
-    view_m -= (float) (1.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
+    view_m -= (1.f * d) / config_get_d(CONFIG_MOUSE_SENSE);
 
     if (view_m < 0.25f)
         view_m = 0.25f;
