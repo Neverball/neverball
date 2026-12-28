@@ -45,6 +45,7 @@
 #include "fetch.h"
 #include "package.h"
 #include "log.h"
+#include "game_common.h"
 #include "game_client.h"
 #include "game_server.h"
 #include "game_proxy.h"
@@ -998,6 +999,14 @@ static int main_init(int argc, char *argv[])
 static void main_quit(void)
 {
     config_save();
+
+    if (!config_putt() && demo_play_active())
+    {
+        if (curr_status() == GAME_NONE)
+            progress_stat(GAME_NONE);
+
+        progress_stop();
+    }
 
     /* Free loaded sets, in case of link processing. */
 

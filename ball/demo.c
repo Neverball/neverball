@@ -42,6 +42,7 @@
 #define DATELEN sizeof ("YYYY-MM-DDTHH:MM:SS")
 
 fs_file demo_fp;
+static int demo_recording = 0;
 
 /*---------------------------------------------------------------------------*/
 
@@ -292,15 +293,21 @@ int demo_play_init(const char *name, const struct level *level,
 
     if ((demo_fp = fs_open_write(d->path)))
     {
+        demo_recording = 1;
         demo_header_write(demo_fp, d);
         return 1;
     }
     return 0;
 }
 
+int demo_play_active(void)
+{
+    return demo_fp != NULL && demo_recording;
+}
+
 void demo_play_stat(int status, int coins, int timer)
 {
-    if (demo_fp)
+    if (demo_play_active())
     {
         long pos = fs_tell(demo_fp);
 
@@ -326,10 +333,11 @@ static void demo_refresh(void)
 
 void demo_play_stop(int d)
 {
-    if (demo_fp)
+    if (demo_play_active())
     {
         fs_close(demo_fp);
         demo_fp = NULL;
+        demo_recording = 0;
 
         if (d) fs_remove(demo_play.path);
 
@@ -410,6 +418,7 @@ const char *curr_demo(void)
 int demo_replay_init(const char *path, int *g, int *m, int *b, int *s, int *tt)
 {
     lockstep_clr(&update_step);
+    demo_recording = 0;
 
     if ((demo_fp = fs_open_read(path)))
     {
@@ -473,7 +482,7 @@ int demo_replay_step(float dt)
 
 void demo_replay_stop(int d)
 {
-    if (demo_fp)
+    if (demo_fp && !demo_recording)
     {
         fs_close(demo_fp);
         demo_fp = NULL;
