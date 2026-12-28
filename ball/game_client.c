@@ -30,6 +30,7 @@
 #include "solid_all.h"
 
 #include "game_client.h"
+#include "demo.h"
 #include "game_common.h"
 #include "game_proxy.h"
 #include "game_draw.h"
@@ -313,18 +314,18 @@ static void game_run_cmd(const union cmd *cmd)
     }
 }
 
-void game_client_sync(fs_file demo_fp)
+void game_client_sync(int record)
 {
     union cmd *cmdp;
 
     while ((cmdp = game_proxy_deq()))
     {
-        if (demo_fp)
-            cmd_put(demo_fp, cmdp);
-
         game_run_cmd(cmdp);
 
-        cmd_free(cmdp);
+        if (record)
+            demo_play_cmd(cmdp);
+        else
+            cmd_free(cmdp);
     }
 }
 

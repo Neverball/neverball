@@ -55,7 +55,7 @@ int load_title_background(void)
 
         cmd.type = CMD_GOAL_OPEN;
         game_proxy_enq(&cmd);
-        game_client_sync(NULL);
+        game_client_sync(0);
 
         game_client_fly(1.0f);
 

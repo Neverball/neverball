@@ -1,6 +1,8 @@
 #ifndef FS_H
 #define FS_H
 
+#include <stddef.h>
+
 typedef struct fs_file_s *fs_file;
 
 int fs_init(const char *argv0);
@@ -22,6 +24,7 @@ int fs_rename(const char *, const char *);
 fs_file fs_open_read(const char *);
 fs_file fs_open_write(const char *);
 fs_file fs_open_append(const char *);
+int     fs_set_buffer(fs_file, size_t);
 int     fs_close(fs_file);
 
 int  fs_read(void *data, int bytes, fs_file);

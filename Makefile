@@ -565,6 +565,7 @@ TEST_SRCS := \
 	tests/test_list.c \
 	tests/test_queue.c \
 	tests/test_common.c \
+	tests/test_fs.c \
 	tests/test_level.c \
 	tests/test_solid.c \
 	tests/test_mapc.c \
