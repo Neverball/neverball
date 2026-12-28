@@ -5,6 +5,7 @@
  */
 
 #include "test.h"
+#include "fs.h"
 #include "solid_all.h"
 #include "solid_vary.h"
 
@@ -771,6 +772,186 @@ static void test_sol_mover_parented_relative_orientation(void)
     sol_free_vary(&vary);
 }
 
+static void test_sol_part_bill(void)
+{
+    char dir_tmpl[] = "/tmp/nb_test_solid_XXXXXX";
+    char *dir = mkdtemp(dir_tmpl);
+    char sol_path[512];
+
+    struct s_base src, dst;
+    struct s_vary vary;
+
+    struct b_mtrl mtrls[3];
+    struct b_vert verts[5];
+    struct b_side sides[5];
+    struct b_texc texcs[1];
+    struct b_offs offs[5];
+    struct b_geom geoms[5];
+    struct b_path paths[2];
+    struct b_body bodies[2];
+    int           indx[5];
+    int i;
+
+    if (!dir)
+        exit(1);
+
+    snprintf(sol_path, sizeof (sol_path), "%s/part.sol", dir);
+
+    memset(&src, 0, sizeof (src));
+    memset(mtrls, 0, sizeof (mtrls));
+    memset(verts, 0, sizeof (verts));
+    memset(sides, 0, sizeof (sides));
+    memset(texcs, 0, sizeof (texcs));
+    memset(offs, 0, sizeof (offs));
+    memset(geoms, 0, sizeof (geoms));
+    memset(paths, 0, sizeof (paths));
+    memset(bodies, 0, sizeof (bodies));
+
+    /* Material 0 uses legacy lit particle, material 1 is lit mesh, material 2 uses sparkle particle. */
+    mtrls[0].fl = M_ADDITIVE | M_LIT | M_PARTICLE;
+    mtrls[0].d[0] = 1.0f; mtrls[0].d[1] = 1.0f; mtrls[0].d[3] = 1.0f;
+    strcpy(mtrls[0].f, "geom/goal/goal");
+
+    mtrls[1].fl = M_LIT;
+    mtrls[1].d[0] = 1.0f; mtrls[1].d[1] = 1.0f; mtrls[1].d[2] = 1.0f; mtrls[1].d[3] = 1.0f;
+    strcpy(mtrls[1].f, "mtrl/blue");
+
+    mtrls[2].fl = M_ADDITIVE | M_SPARKLE | M_PARTICLE;
+    mtrls[2].d[0] = 1.0f; mtrls[2].d[1] = 1.0f; mtrls[2].d[2] = 1.0f; mtrls[2].d[3] = 1.0f;
+    strcpy(mtrls[2].f, "geom/jump/jump");
+
+    verts[0].p[0] = 1.0f; verts[0].p[1] = 2.0f; verts[0].p[2] = 3.0f;
+    verts[1].p[0] = 4.0f; verts[1].p[1] = 5.0f; verts[1].p[2] = 6.0f;
+    verts[2].p[0] = 7.0f; verts[2].p[1] = 8.0f; verts[2].p[2] = 9.0f;
+    verts[3].p[0] = 2.0f; verts[3].p[1] = 3.0f; verts[3].p[2] = 4.0f;
+    verts[4].p[0] = 5.0f; verts[4].p[1] = 6.0f; verts[4].p[2] = 7.0f;
+
+    sides[0].n[0] =  1.0f;
+    sides[1].n[1] =  1.0f;
+    sides[2].n[2] =  1.0f;
+    sides[3].n[0] = -1.0f;
+    sides[4].n[1] = -1.0f;
+
+    for (i = 0; i < 5; i++)
+    {
+        offs[i].ti = 0;
+        offs[i].si = i;
+        offs[i].vi = i;
+    }
+
+    /*
+     * Body 0 (p0=0, p1=1):
+     *   geom 0 (mi=0): verts 0, 1, 2
+     *   geom 1 (mi=0): verts 1, 2, 3 -> verts 1 & 2 shared, deduplicated to 4 total
+     *   geom 2 (mi=1): regular mesh, must remain in body 0
+     *   geom 3 (mi=2): verts 0, 1, 4 -> 3 billboards for mi=2
+     * Body 1 (p0=1, p1=0):
+     *   geom 4 (mi=0): verts 2, 3, 4 -> 3 billboards for mi=0
+     *
+     * Expected contiguous grouping by material:
+     *   rv[0..3]: mi=0 from body 0 (p0=0, p1=1), verts 0, 1, 2, 3
+     *   rv[4..6]: mi=0 from body 1 (p0=1, p1=0), verts 2, 3, 4
+     *   rv[7..9]: mi=2 from body 0 (p0=0, p1=1), verts 0, 1, 4
+     */
+    geoms[0].mi = 0; geoms[0].oi = 0; geoms[0].oj = 1; geoms[0].ok = 2;
+    geoms[1].mi = 0; geoms[1].oi = 1; geoms[1].oj = 2; geoms[1].ok = 3;
+    geoms[2].mi = 1; geoms[2].oi = 0; geoms[2].oj = 1; geoms[2].ok = 2;
+    geoms[3].mi = 2; geoms[3].oi = 0; geoms[3].oj = 1; geoms[3].ok = 4;
+    geoms[4].mi = 0; geoms[4].oi = 2; geoms[4].oj = 3; geoms[4].ok = 4;
+
+    for (i = 0; i < 2; i++)
+    {
+        paths[i].e[0] = 1.0f;
+        paths[i].t    = 1.0f;
+        paths[i].tm   = 1000;
+        paths[i].pi   = i;
+        paths[i].f    = 1;
+        paths[i].p0   = -1;
+        paths[i].p1   = -1;
+    }
+
+    for (i = 0; i < 5; i++)
+        indx[i] = i;
+
+    bodies[0].p0 = 0;
+    bodies[0].p1 = 1;
+    bodies[0].ni = -1;
+    bodies[0].g0 = 0;
+    bodies[0].gc = 4;
+
+    bodies[1].p0 = 1;
+    bodies[1].p1 = 0;
+    bodies[1].ni = -1;
+    bodies[1].g0 = 4;
+    bodies[1].gc = 1;
+
+    src.mc = 3; src.mv = mtrls;
+    src.vc = 5; src.vv = verts;
+    src.sc = 5; src.sv = sides;
+    src.tc = 1; src.tv = texcs;
+    src.oc = 5; src.ov = offs;
+    src.gc = 5; src.gv = geoms;
+    src.pc = 2; src.pv = paths;
+    src.bc = 2; src.bv = bodies;
+    src.ic = 5; src.iv = indx;
+
+    if (!fs_init(NULL))
+        exit(1);
+
+    fs_add_path(dir);
+    fs_set_write_dir(dir);
+
+    if (!sol_stor_base(&src, "part.sol"))
+        exit(1);
+
+    if (!sol_load_base(&dst, "part.sol"))
+        exit(1);
+
+    if (dst.rc != 10) exit(1);
+    if ((dst.mv[0].fl & (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) != (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) exit(1);
+    if ((dst.mv[0].fl & M_LIT) != 0) exit(1);
+    if ((dst.mv[1].fl & (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) != 0) exit(1);
+    if ((dst.mv[1].fl & M_LIT) == 0) exit(1);
+    if ((dst.mv[2].fl & (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) != (M_CLAMP_S | M_CLAMP_T | M_SPARKLE)) exit(1);
+    if ((dst.mv[2].fl & M_LIT) != 0) exit(1);
+
+    {
+        static const int exp_mi[10] = { 0, 0, 0, 0, 0, 0, 0, 2, 2, 2 };
+        static const int exp_p0[10] = { 0, 0, 0, 0, 1, 1, 1, 0, 0, 0 };
+        static const int exp_p1[10] = { 1, 1, 1, 1, 0, 0, 0, 1, 1, 1 };
+        static const int exp_vi[10] = { 0, 1, 2, 3, 2, 3, 4, 0, 1, 4 };
+
+        for (i = 0; i < 10; i++)
+        {
+            const struct b_bill *rp = dst.rv + i;
+            int vi = exp_vi[i];
+
+            if (rp->fl != 0) exit(1);
+            if (rp->mi != exp_mi[i]) exit(1);
+            if (rp->p0 != exp_p0[i] || rp->p1 != exp_p1[i]) exit(1);
+            if (fabsf(rp->w[0] - 0.16f) > 0.001f) exit(1);
+            if (fabsf(rp->h[0] - 0.16f) > 0.001f) exit(1);
+            if (rp->rx[0] != 0.0f || rp->rx[1] != 0.0f || rp->rx[2] != 0.0f) exit(1);
+            if (!vec3_approx(rp->p, verts[vi].p[0], verts[vi].p[1], verts[vi].p[2])) exit(1);
+        }
+    }
+
+    if (!sol_load_vary(&vary, &dst))
+        exit(1);
+
+    if (vary.rc != 10) exit(1);
+    for (i = 0; i < 10; i++)
+        if (vary.rv[i].mi < 0 || vary.rv[i].mj < 0)
+            exit(1);
+
+    sol_free_vary(&vary);
+    sol_free_base(&dst);
+    fs_quit();
+
+    remove(sol_path);
+    rmdir(dir);
+}
+
 int test_solid_all(void)
 {
     int pass = 1;
@@ -787,6 +968,7 @@ int test_solid_all(void)
     RUN_TEST("test_sol_mover_rotation_parent", test_sol_mover_rotation_parent, pass);
     RUN_TEST("test_sol_mover_parented_orientation", test_sol_mover_parented_orientation, pass);
     RUN_TEST("test_sol_mover_parented_relative_orientation", test_sol_mover_parented_relative_orientation, pass);
+    RUN_TEST("test_sol_part_bill", test_sol_part_bill, pass);
 
     return pass;
 }

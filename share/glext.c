@@ -35,9 +35,6 @@ PFNGLBUFFERSUBDATA_PROC          glBufferSubData_;
 PFNGLDELETEBUFFERS_PROC          glDeleteBuffers_;
 PFNGLISBUFFER_PROC               glIsBuffer_;
 
-PFNGLPOINTPARAMETERF_PROC        glPointParameterf_;
-PFNGLPOINTPARAMETERFV_PROC       glPointParameterfv_;
-
 PFNGLGETSHADERIV_PROC            glGetShaderiv_;
 PFNGLGETSHADERINFOLOG_PROC       glGetShaderInfoLog_;
 PFNGLGETPROGRAMIV_PROC           glGetProgramiv_;
@@ -164,12 +161,6 @@ int glext_init(void)
         SDL_GL_GFPA(glBufferSubData_,       "glBufferSubDataARB");
         SDL_GL_GFPA(glDeleteBuffers_,       "glDeleteBuffersARB");
         SDL_GL_GFPA(glIsBuffer_,            "glIsBufferARB");
-    }
-
-    if (glext_assert("ARB_point_parameters"))
-    {
-        SDL_GL_GFPA(glPointParameterf_,    "glPointParameterfARB");
-        SDL_GL_GFPA(glPointParameterfv_,   "glPointParameterfvARB");
     }
 
     if (glext_check("ARB_shader_objects"))

@@ -569,6 +569,7 @@ TEST_SRCS := \
 	tests/test_level.c \
 	tests/test_solid.c \
 	tests/test_mapc.c \
+	tests/test_vec3.c \
 	share/array.c \
 	share/common.c \
 	share/queue.c \

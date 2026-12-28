@@ -74,5 +74,6 @@ int test_fs_all(void);
 int test_level_all(void);
 int test_solid_all(void);
 int test_mapc_all(void);
+int test_vec3_all(void);
 
 #endif
