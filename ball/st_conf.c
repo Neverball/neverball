@@ -437,6 +437,7 @@ static int mouse_id[11];
 enum
 {
     CONTROLS_MOUSE_SENSE = GUI_LAST,
+    CONTROLS_KEYBOARD,
     CONTROLS_JOYSTICK,
     CONTROLS_TOUCH
 };
@@ -464,6 +465,10 @@ static int controls_action(int tok, int val)
         gui_toggle(mouse_id[mouse]);
         break;
 
+    case CONTROLS_KEYBOARD:
+        goto_state(&st_keyboard);
+        break;
+
     case CONTROLS_JOYSTICK:
         goto_state(&st_joystick);
         break;
@@ -487,6 +492,10 @@ static int controls_gui(void)
 
         conf_slider(id, _("Mouse Sensitivity"), CONTROLS_MOUSE_SENSE, mouse,
                     mouse_id, ARRAYSIZE(mouse_id));
+
+        gui_space(id);
+
+        conf_state(id, _("Keyboard"), _("Configure"), CONTROLS_KEYBOARD);
 
         gui_space(id);
 

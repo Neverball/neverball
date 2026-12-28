@@ -5,17 +5,20 @@
 
 /* Names for some hard-coded keys. */
 
-#define KEY_EXIT       SDLK_ESCAPE
+enum key
+{
+    KEY_EXIT       = SDLK_ESCAPE,
 
-#define KEY_LOOKAROUND SDLK_F5
-#define KEY_WIREFRAME  SDLK_F6
-#define KEY_RESOURCES  SDLK_F7
-#define KEY_LEVELSHOTS SDLK_F8
+    KEY_LOOKAROUND = SDLK_F5,
+    KEY_WIREFRAME  = SDLK_F6,
+    KEY_RESOURCES  = SDLK_F7,
+    KEY_LEVELSHOTS = SDLK_F8,
 
-#define KEY_FPS        SDLK_F9
-#define KEY_POSE       SDLK_F10
-#define KEY_FULLSCREEN SDLK_F11
-#define KEY_SCREENSHOT SDLK_F12
+    KEY_FPS        = SDLK_F9,
+    KEY_POSE       = SDLK_F10,
+    KEY_FULLSCREEN = SDLK_F11,
+    KEY_SCREENSHOT = SDLK_F12
+};
 
 #if defined(__EMSCRIPTEN__)
 #define KEY_IS_PAUSE(c) ((c) == KEY_EXIT || (c) == SDLK_SPACE)
