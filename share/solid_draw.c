@@ -381,7 +381,6 @@ static void sol_load_mesh(struct d_mesh *mp,
         mp->mtrl = draw->base->mtrls[mi];
 
         mp->ebc = gn * 3;
-        mp->vbc = vn;
     }
 
     free(iv);

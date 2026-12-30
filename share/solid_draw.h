@@ -61,7 +61,6 @@ struct d_mesh
     int mtrl;                                  /* Cached material            */
 
     GLuint vbo;                                /* Vertex  buffer object      */
-    GLuint vbc;                                /* Vertex  buffer count       */
     GLuint ebo;                                /* Element buffer object      */
     GLuint ebc;                                /* Element buffer count       */
 };
