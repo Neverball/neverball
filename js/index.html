@@ -314,7 +314,11 @@ General Public License for more details.
       display: flex;
     }
 
-    .flex-column {
+    .inline-flex {
+      display: inline-flex;
+    }
+
+    .flex-col {
       flex-direction: column;
     }
 
@@ -324,6 +328,30 @@ General Public License for more details.
 
     .items-center {
       align-items: center;
+    }
+
+    .grow {
+      flex-grow: 1;
+    }
+
+    .leading-1 {
+      line-height: 0.4rem;
+    }
+
+    .leading-2\.5 {
+      line-height: 1rem;
+    }
+
+    .leading-5 {
+      line-height: 2rem;
+    }
+
+    .overflow-y-auto {
+      overflow-y: auto;
+    }
+
+    .max-h-95 {
+      max-height: calc(0.4rem * 95);
     }
 
     .gap-1 {
@@ -708,7 +736,7 @@ General Public License for more details.
     </div>
   </div>
 
-  <main class="container flex flex-column gap-4">
+  <main class="container flex flex-col gap-4">
     <div class="flex items-start in-game:hidden">
       <h1 class="neverball-box mb-0 py-2.5"><span class="neverball-text">Play Neverball</span></h1>
     </div>
@@ -828,10 +856,10 @@ General Public License for more details.
     <div class="neverball-box no-js:hidden in-game:hidden" id="replay-list-box">
       <h2><span class="neverball-text">Replays</span></h2>
 
-      <div class="flex flex-column gap-2.5">
+      <div class="flex flex-col gap-2.5">
         <div id="replay-list-desc" class="min-h-7">Your saved replays will show up here. You can also upload replays to watch them.</div>
 
-        <ol class="list-none p-0 m-0 flex gap-1 flex-wrap" id="replay-list">
+        <ol class="list-none p-0 m-0 flex flex-col gap-1 overflow-y-auto max-h-95" id="replay-list">
         </ol>
 
         <div>
@@ -846,7 +874,7 @@ General Public License for more details.
     <div class="neverball-box no-js:hidden in-game:hidden" id="addon-list-box">
       <h2><span class="neverball-text">Custom Addons</span></h2>
 
-      <div class="flex flex-column gap-2.5">
+      <div class="flex flex-col gap-2.5">
         <div id="addon-list-desc" class="min-h-7">Your uploaded custom addons (.zip, .pk3) will show up here. They are loaded automatically when the game starts.</div>
 
         <ol class="list-none p-0 m-0 flex gap-1 flex-wrap" id="addon-list">
@@ -1109,22 +1137,30 @@ General Public License for more details.
 
           elem.classList.add('neverball-box', 'p-1', 'flex', 'gap-1', 'items-center');
           elem.innerHTML = `
-            <div>
+            <div class="grow leading-2.5">
               <span class="neverball-text text-xs">
                 ${replay.filename.replace('.nbr', '')}
               </span>
             </div>
 
-            <button type="button" class="neverball-button in-game:hidden" onclick="Neverball.watchReplay('/neverball/Replays/${replay.filename}');">
+            <button type="button" class="neverball-button flex items-center gap-1 text-xs in-game:hidden" onclick="Neverball.watchReplay('/neverball/Replays/${replay.filename}');">
+              <span>Watch</span>
+              
+              <!--
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="10" height="10">
                 <path d="M 2 0 L 2 10 L 8 5 Z" fill="#fff"/>
               </svg>
+              -->
             </button>
 
-            <button type="button" class="neverball-button" onclick="Neverball.downloadFile('/neverball/Replays/${replay.filename}')">
+            <button type="button" class="neverball-button flex items-center gap-1 text-xs" onclick="Neverball.downloadFile('/neverball/Replays/${replay.filename}')">
+
+              <span>Get</span>
+
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" width="10" height="10">
                 <path d="M 7 0 L 3 0 L 3 6 L 1 6 L 5 10 L 9 6 L 7 6 Z" fill="#fff"/>
               </svg>
+
             </button>
           `;
 
