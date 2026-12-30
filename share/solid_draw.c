@@ -381,7 +381,6 @@ static void sol_load_mesh(struct d_mesh *mp,
         mp->mtrl = draw->base->mtrls[mi];
 
         mp->ebc = gn * 3;
-        mp->vbc = vn;
     }
 
     free(iv);
@@ -658,10 +657,11 @@ void sol_back(const struct s_draw *draw,
         for (ri = 0; ri < draw->base->rc; ri++)
         {
             const struct b_bill *rp = draw->base->rv + ri;
+            const struct mtrl *mp = mtrl_get(draw->base->mtrls[rp->mi]);
 
             /* Skip particle billboards in background distance pass. */
 
-            if (draw->base->mv[rp->mi].fl & M_PARTICLE)
+            if (!mp || (mp->base.fl & M_PARTICLE))
                 continue;
 
             /* Render only billboards at distances between n and f. */
@@ -738,27 +738,16 @@ void sol_bill(const struct s_draw *draw,
         for (ri = 0; ri < draw->base->rc; ++ri)
         {
             const struct b_bill *rp = draw->base->rv + ri;
+            const struct mtrl *mp = mtrl_get(draw->base->mtrls[rp->mi]);
 
             int fl;
             float T, S, w, h, rx, ry, rz;
             float k = 1.0f;
 
-            /* Calculate the position without modelview to preserve the billboard effect. */
+            if (!mp)
+                continue;
 
-            sol_entity_world(p, draw->vary, draw->vary->rv[ri].mi, draw->vary->rv[ri].mj, rp->p);
-
-            /* Apply optional entity position scale without shearing the quad. */
-
-            if (s)
-            {
-                p[0] *= s[0];
-                p[1] *= s[1];
-                p[2] *= s[2];
-            }
-
-            r_apply_mtrl(rend, draw->base->mtrls[rp->mi]);
-
-            fl = rend->curr_mtrl.base.fl;
+            fl = mp->base.fl;
 
             /*
              * Pulse brightness over time (2 rad/s); offset each billboard
@@ -775,6 +764,21 @@ void sol_bill(const struct s_draw *draw,
                     continue;
             }
 
+            /* Calculate the position without modelview to preserve the billboard effect. */
+
+            sol_entity_world(p, draw->vary, draw->vary->rv[ri].mi, draw->vary->rv[ri].mj, rp->p);
+
+            /* Apply optional entity position scale without shearing the quad. */
+
+            if (s)
+            {
+                p[0] *= s[0];
+                p[1] *= s[1];
+                p[2] *= s[2];
+            }
+
+            r_apply_mtrl(rend, draw->base->mtrls[rp->mi]);
+
             T = rp->t * t;
             S = fsinf(T);
 
@@ -786,14 +790,14 @@ void sol_bill(const struct s_draw *draw,
 
             /* Apply material diffuse and sparkle intensity via glColor. */
 
-            if (fl & M_PARTICLE)
+            if (!rend->color_mtrl && (fl & M_PARTICLE))
             {
-                const float *d = rend->curr_mtrl.base.d;
+                const float *d = mp->base.d;
 
                 glColor4f(d[0], d[1], d[2], d[3] * k);
                 color_set = 1;
             }
-            else if (fl & M_SPARKLE)
+            else if (!rend->color_mtrl && (fl & M_SPARKLE))
             {
                 glColor4f(1.0f, 1.0f, 1.0f, k);
                 color_set = 1;
