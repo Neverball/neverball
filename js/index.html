@@ -519,87 +519,74 @@ General Public License for more details.
       }
     }
 
-    .update-toast {
-      position: fixed;
-      bottom: 2.4rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(150%);
-      background: rgba(64, 173, 71, 0.95);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: none;
-      border-radius: 1.2rem;
-      padding: 1.2rem 2.4rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    .update-strip {
+      clear: both;
+      margin-top: 1.6rem;
+      height: 4.6rem;
+      padding: 0 1.2rem;
+      border-radius: 1rem;
+      background: rgba(25, 25, 25, 0.4);
+      color: rgba(255, 255, 255, 0.8);
       display: flex;
       align-items: center;
-      gap: 2rem;
-      z-index: 10000;
-      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s;
-      opacity: 0;
-      pointer-events: none;
+      justify-content: space-between;
+      gap: 0.8rem;
       font-family: "DejaVu Sans", Verdana, sans-serif;
-      width: max-content;
-      max-width: calc(100% - 3.2rem);
-      box-sizing: border-box;
-    }
-
-    .update-toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .update-toast__text {
       font-size: 1.4rem;
-      font-weight: bold;
-      color: rgba(255, 255, 255, 0.95);
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+      text-shadow: 0.08em 0.08em rgba(0, 0, 0, 0.5);
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .update-button-focused {
-      background: rgba(255, 178, 76, 0.73);
-      color: #fff;
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-      white-space: nowrap;
+    .update-strip[data-state="hidden"],
+    .update-strip [data-for] {
+      display: none;
     }
 
-    .update-button-secondary {
-      background: rgba(25, 25, 25, 0.6);
-      color: #fff;
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-      white-space: nowrap;
-    }
-
-    .update-toast__buttons {
-      display: flex;
-      gap: 1rem;
+    .update-strip[data-state="checking"] [data-for="checking"],
+    .update-strip[data-state="ready"] [data-for="ready"],
+    .update-strip[data-state="uptodate"] [data-for="uptodate"],
+    .update-strip[data-state="offline"] [data-for="offline"] {
+      display: inline-flex;
       align-items: center;
+      gap: 0.8rem;
+    }
+
+    .update-strip[data-state="ready"] {
+      background: rgba(64, 173, 71, 0.75);
+      color: #fff;
+    }
+
+    .update-strip .neverball-button {
+      height: 3.4rem;
+      padding: 0 1.2rem;
+      font-size: 1.3rem;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .update-spinner {
+      appearance: none;
+      box-sizing: border-box;
+      width: 1.4rem;
+      height: 1.4rem;
+      flex-shrink: 0;
+      background: transparent;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .update-spinner::-webkit-progress-bar,
+    .update-spinner::-webkit-progress-value { display: none; }
+    .update-spinner::-moz-progress-bar { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .update-spinner { animation-duration: 6s; }
     }
 
     @media (max-width: 576px) {
-      .update-toast {
-        bottom: 1.6rem;
-        padding: 1.2rem 1.6rem;
-        width: calc(100% - 3.2rem);
-        border-radius: 1rem;
-        gap: 1.2rem;
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-      }
-      
-      .update-toast__buttons {
-        width: 100%;
-      }
-      
-      .update-toast__buttons .neverball-button {
-        flex: 1;
-        justify-content: center;
-        white-space: normal;
-        padding: 0.8rem 0.4rem;
-        font-size: 1.2rem;
-      }
+      .update-strip { font-size: 1.25rem; }
     }
 
     /* CSSnowflakes (https://pajasevi.github.io/CSSnowflakes/) */
@@ -801,6 +788,17 @@ General Public License for more details.
 
         <p class="mb-0"><a href="https://neverball.org/" target="_blank">Neverball</a> is a rolling ball game. Tilt the floor to roll, collect coins to unlock the goal and reach the goal before time runs out.</p>
 
+        <div id="update-strip" class="update-strip" data-state="hidden">
+          <span data-for="checking">
+            <progress class="update-spinner" aria-label="Checking for updates"></progress>
+            Checking for updates…
+          </span>
+          <span data-for="ready" role="status">Update available</span>
+          <span data-for="uptodate" role="status">You already have the latest version. Nice!</span>
+          <span data-for="offline">If you can read this, you can play offline!</span>
+          <button id="update-button" type="button" class="neverball-button update-button-focused" data-for="ready" autocomplete="off">Update &amp; Refresh</button>
+        </div>
+
     </div>
 
     <div id="canvas-wrapper" class="hidden in-game:block is-suspended:hidden">
@@ -900,6 +898,9 @@ General Public License for more details.
       _fullscreenCheckbox: document.getElementById('fullscreen-checkbox'),
       _statusBar: document.getElementById('status'),
       _progressBar: document.getElementById('progress'),
+      _updateStrip: document.getElementById('update-strip'),
+      _swRegistration: null,
+      _swPromise: null,
 
       events: {
         runButtonClick: async function (event) {
@@ -1952,6 +1953,22 @@ General Public License for more details.
         window.addEventListener('pointermove', discardBuggyMove, true);
 
         this.updateVersionText();
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+          document.getElementById('update-button').addEventListener('click', (e) => {
+            const waiting = this._swRegistration && this._swRegistration.waiting;
+            if (waiting) {
+              e.currentTarget.disabled = true;
+              waiting.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+          window.addEventListener('offline', () => {
+            if (this._updateStrip.dataset.state !== 'ready') this.setUpdateState('offline');
+          });
+          window.addEventListener('online', () => {
+            if (this._updateStrip.dataset.state === 'offline') this.checkForUpdates();
+          });
+          this.checkForUpdates();
+        }
       },
 
     initRuntime: async function (createEmscriptenModule) {
@@ -2068,63 +2085,79 @@ General Public License for more details.
 
         this.setStatusText('Preparing runtime...');
 
-        if ('serviceWorker' in navigator) {
-          const registration = await navigator.serviceWorker.register('./service-worker.js', {
-            updateViaCache: 'none',
-          });
-
-          this.updateVersionText();
-
-          if (registration.waiting) {
-            this.showUpdatePrompt(registration.waiting);
-          }
-
-          registration.addEventListener('updatefound', () => {
-            const newWorker = registration.installing;
-            if (newWorker) {
-              newWorker.addEventListener('statechange', () => {
-                if (newWorker.state === 'installed') {
-                  if (navigator.serviceWorker.controller) {
-                    this.showUpdatePrompt(newWorker);
-                  }
-                }
-              });
-            }
-          });
-
-          let refreshing = false;
-          const hadController = Boolean(navigator.serviceWorker.controller);
-
-          // Only reload when replacing an active worker on version updates.
-          // On first run, acquiring a controller via clients.claim() must not
-          // trigger an unexpected reload while the game is launching.
-          navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (hadController && !refreshing) {
-              refreshing = true;
-              window.location.reload();
-            }
-          });
-        }
+        await this.initServiceWorker();
 
         await Neverball.initRuntime(Neverball_createEmscriptenModule);
 
         this.setStatusText('Ready to play. Good luck!');
       },
 
-      showUpdatePrompt: function (worker) {
-        const toast = document.getElementById('update-toast');
-        const btn = document.getElementById('update-button');
-        const dismissBtn = document.getElementById('dismiss-button');
-        if (toast && btn) {
-          btn.onclick = () => {
-            worker.postMessage({ type: 'SKIP_WAITING' });
-          };
-          toast.classList.add('show');
-        }
-        if (toast && dismissBtn) {
-          dismissBtn.onclick = () => {
-            toast.classList.remove('show');
-          };
+      setUpdateState: function (state) {
+        if (this._updateStrip) this._updateStrip.dataset.state = state;
+      },
+
+      initServiceWorker: function () {
+        if (!('serviceWorker' in navigator)) return Promise.resolve(null);
+        if (this._swPromise) return this._swPromise;
+
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadController && !refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+
+        const watch = (worker) => {
+          if (!worker || !navigator.serviceWorker.controller) return;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              this.setUpdateState('ready');
+            } else if (worker.state === 'redundant' && this._updateStrip.dataset.state === 'checking') {
+              this.setUpdateState(this._swRegistration && this._swRegistration.waiting ? 'ready' : 'offline');
+            }
+          });
+        };
+
+        this._swPromise = (async () => {
+          let reg;
+          try {
+            reg = await navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' });
+          } catch (e) {
+            reg = await navigator.serviceWorker.getRegistration();
+            if (!reg) { this._swPromise = null; return null; }
+          }
+
+          if (!this._swRegistration) {
+            this._swRegistration = reg;
+            reg.addEventListener('updatefound', () => watch(reg.installing));
+          }
+          this.updateVersionText();
+
+          if (reg.waiting && navigator.serviceWorker.controller) this.setUpdateState('ready');
+          else if (reg.installing) watch(reg.installing);
+          return reg;
+        })();
+
+        return this._swPromise;
+      },
+
+      checkForUpdates: async function () {
+        if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+        if (this._updateStrip.dataset.state === 'ready') return;
+        if (!navigator.onLine) return this.setUpdateState('offline');
+
+        this.setUpdateState('checking');
+        try {
+          const reg = await this.initServiceWorker();
+          if (!reg) return this.setUpdateState('offline');
+          if (reg.waiting) return this.setUpdateState('ready');
+          if (!reg.installing) await reg.update();
+          if (reg.waiting) this.setUpdateState('ready');
+          else if (!reg.installing) this.setUpdateState('uptodate');
+        } catch (e) {
+          this.setUpdateState(this._swRegistration && this._swRegistration.waiting ? 'ready' : 'offline');
         }
       },
 
@@ -2160,14 +2193,6 @@ General Public License for more details.
   </script>
 
   <script async src="neverball.js" onload="Neverball.prepareLauncher();"></script>
-
-  <div id="update-toast" class="update-toast">
-    <span class="update-toast__text">A new version is available!</span>
-    <div class="update-toast__buttons">
-      <button id="update-button" class="neverball-button update-button-focused">Update & Refresh</button>
-      <button id="dismiss-button" class="neverball-button update-button-secondary">Not Now</button>
-    </div>
-  </div>
 </body>
 
 </html>
