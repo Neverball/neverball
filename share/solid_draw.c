@@ -790,14 +790,14 @@ void sol_bill(const struct s_draw *draw,
 
             /* Apply material diffuse and sparkle intensity via glColor. */
 
-            if (fl & M_PARTICLE)
+            if (!rend->color_mtrl && (fl & M_PARTICLE))
             {
                 const float *d = mp->base.d;
 
                 glColor4f(d[0], d[1], d[2], d[3] * k);
                 color_set = 1;
             }
-            else if (fl & M_SPARKLE)
+            else if (!rend->color_mtrl && (fl & M_SPARKLE))
             {
                 glColor4f(1.0f, 1.0f, 1.0f, k);
                 color_set = 1;
