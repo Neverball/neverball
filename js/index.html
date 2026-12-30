@@ -286,11 +286,17 @@ General Public License for more details.
       border-radius: 1rem;
     }
 
-    @media (min-width: 64.0rem) {
+    @media (min-width: 567px) {
       #screenshot {
-        max-width: 32rem;
+        max-width: min(32rem, 50%);
         float: right;
         margin: 0 0 1.6rem 1.6rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      #screenshot {
+        max-width: 32rem;
       }
     }
 
