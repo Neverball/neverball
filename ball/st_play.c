@@ -634,10 +634,10 @@ static void play_loop_touch_rotate(const SDL_TouchFingerEvent *event, float rmax
 
 static void play_loop_touch_tilt(const SDL_TouchFingerEvent *event)
 {
-    int dx = (int) ((float) video.device_w * event->dx);
-    int dy = (int) ((float) video.device_h * -event->dy);
+    float dx = (float) video.window_w * event->dx;
+    float dy = (float) video.window_h * -event->dy;
 
-    game_set_pos(dx, dy);
+    game_set_touch(dx, dy);
 }
 
 static int play_loop_touch(const SDL_TouchFingerEvent *event)
