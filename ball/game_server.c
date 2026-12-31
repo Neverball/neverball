@@ -942,6 +942,20 @@ void game_set_pos(int x, int y)
     input_set_s(config_get_d(CONFIG_MOUSE_RESPONSE) * 0.001f);
 }
 
+void game_set_touch(float x, float y)
+{
+    const float range = ANGLE_BOUND * 2;
+    const float sense = (float) config_get_d(CONFIG_TOUCH_SENSE);
+
+    if (sense > 0.0f)
+    {
+        input_set_x(input_get_x() + range * y / sense);
+        input_set_z(input_get_z() + range * x / sense);
+    }
+
+    input_set_s(config_get_d(CONFIG_TOUCH_RESPONSE) * 0.001f);
+}
+
 void game_set_cam(int c)
 {
     input_set_c(c);
