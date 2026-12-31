@@ -135,6 +135,8 @@ int CONFIG_CAMERA_3_ROTATE_MAX;
 int CONFIG_TOUCH_ROTATE;
 int CONFIG_TOUCH_MODE;
 int CONFIG_TOUCH_ROTATE_INVERT;
+int CONFIG_TOUCH_SENSE;
+int CONFIG_TOUCH_RESPONSE;
 int CONFIG_PUTT_STROKE_RATE;
 
 int CONFIG_ONLINE;
@@ -270,6 +272,8 @@ static struct
     { &CONFIG_TOUCH_ROTATE,        "touch_rotate",        16 },
     { &CONFIG_TOUCH_MODE,          "touch_mode",          TOUCH_MODE_LR },
     { &CONFIG_TOUCH_ROTATE_INVERT, "touch_rotate_invert", 0 },
+    { &CONFIG_TOUCH_SENSE,         "touch_sense",         150 },
+    { &CONFIG_TOUCH_RESPONSE,      "touch_response",       15 },
     { &CONFIG_PUTT_STROKE_RATE,    "putt_stroke_rate",    60 },
 
     { &CONFIG_ONLINE, "online", 1 },
