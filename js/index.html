@@ -168,6 +168,10 @@ General Public License for more details.
       left: 0;
       width: 100%;
       height: 100%; /* Fill parent. */
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
     }
 
     .progress-bar {
@@ -1963,7 +1967,7 @@ General Public License for more details.
           }, true);
         });
 
-        this._canvas.addEventListener('touchstart', this.events.canvasTouchStart);
+        this._canvas.addEventListener('touchstart', this.events.canvasTouchStart, { passive: true });
 
         // Firefox Android workaround: capturing event listener to discard the first
         // mousemove/pointermove event right after pointer lock is acquired or a touch starts.
