@@ -146,10 +146,9 @@ Other options that apply to mouse controls:
     This key corresponds  to  *Mouse  Sensitivity*  in  the  *Options*
     screen.
 
-    This key controls mouse (and touch) sensitivity. The  value  gives
-    the number of screen pixels the pointer must move  to  rotate  the
-    floor through its  entire  range.  A  smaller  number  means  more
-    sensitive.
+    This key controls mouse sensitivity. The value gives the number of
+    screen pixels the pointer must move to rotate  the  floor  through
+    its entire range. A smaller number means more sensitive.
 
 * `mouse_invert 0`
 
@@ -229,6 +228,27 @@ game:
 `joystick_button_start 7`
 
     Maps device buttons to Neverball buttons.
+
+## Touch Controls
+
+Neverball supports three touch input modes:
+
+- **Left Tilt**: left side controls tilt, right side controls camera.
+- **Right Tilt**: left side controls camera, right side controls tilt.
+- **Dynamic**: first touch point on the device controls the tilt;  add
+  a second touch point to control the camera.
+
+Set **Invert Rotation** to **On** to invert the rotation of the camera
+controls.
+
+Other `neverballrc` options:
+
+* `touch_sense 150`
+
+    This key corresponds  to  *Touch  Sensitivity*  in  the  *Options*
+    screen.
+
+    See `mouse_sense` for a description of accepted values.
 
 ## Camera Presets
 

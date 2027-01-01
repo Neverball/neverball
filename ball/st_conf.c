@@ -410,27 +410,28 @@ struct state st_conf_gameplay = {
 
 /*---------------------------------------------------------------------------*/
 
-/*
- * Map mouse_sense values to [0, 10], with 300 (default) at index 6.
- * A higher mouse_sense value means lower sensitivity, so lower indices
- * hold larger values and more steps remain below the default than above.
- */
-
+/* Screen DPI dependent. */
 static const int mouse_range[11] = {
     1600, 1200, 900, 700, 500, 400, 300, 225, 175, 125, 80
 };
 
-static int mouse_id[ARRAYSIZE(mouse_range)];
+/* Screen DPI independent. */
+static const int touch_range[11] = {
+    800, 600, 450, 350, 250, 200, 150, 115, 85, 65, 45
+};
 
-static int mouse_range_map(int m)
+static int mouse_ids[ARRAYSIZE(mouse_range)];
+static int touch_ids[ARRAYSIZE(touch_range)];
+
+static int conf_slider_index(int val, const int *range, size_t max)
 {
     int best = 0;
-    int best_diff = abs(mouse_range[0] - m);
+    int best_diff = abs(range[0] - val);
     int i;
 
-    for (i = 1; i < (int) ARRAYSIZE(mouse_range); i++)
+    for (i = 1; i < (int) max; i++)
     {
-        int diff = abs(mouse_range[i] - m);
+        int diff = abs(range[i] - val);
 
         if (diff < best_diff)
         {
@@ -454,7 +455,11 @@ static struct state *controls_back;
 
 static int controls_action(int tok, int val)
 {
-    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
+    int mouse = conf_slider_index(
+        config_get_d(CONFIG_MOUSE_SENSE),
+        mouse_range,
+        ARRAYSIZE(mouse_range)
+    );
     int r = 1;
 
     audio_play(AUD_MENU, 1.0f);
@@ -469,8 +474,8 @@ static int controls_action(int tok, int val)
     case CONTROLS_MOUSE_SENSE:
         config_set_d(CONFIG_MOUSE_SENSE, mouse_range[val]);
 
-        gui_toggle(mouse_id[val]);
-        gui_toggle(mouse_id[mouse]);
+        gui_toggle(mouse_ids[val]);
+        gui_toggle(mouse_ids[mouse]);
         break;
 
     case CONTROLS_KEYBOARD:
@@ -492,24 +497,24 @@ static int controls_action(int tok, int val)
 static int controls_gui(void)
 {
     int id;
-    int mouse = mouse_range_map(config_get_d(CONFIG_MOUSE_SENSE));
+    int mouse = conf_slider_index(
+        config_get_d(CONFIG_MOUSE_SENSE),
+        mouse_range,
+        ARRAYSIZE(mouse_range)
+    );
 
     if ((id = gui_vstack(0)))
     {
         conf_header(id, _("Controls"), GUI_BACK);
 
         conf_slider(id, _("Mouse Sensitivity"), CONTROLS_MOUSE_SENSE, mouse,
-                    mouse_id, ARRAYSIZE(mouse_id));
+                    mouse_ids, ARRAYSIZE(mouse_ids));
 
         gui_space(id);
 
         conf_state(id, _("Keyboard"), _("Configure"), CONTROLS_KEYBOARD);
 
-        gui_space(id);
-
         conf_state(id, _("Gamepad"), _("Configure"), CONTROLS_JOYSTICK);
-
-        gui_space(id);
 
         conf_state(id, _("Touch"), _("Configure"), CONTROLS_TOUCH);
 
@@ -545,7 +550,8 @@ struct state st_conf_controls = {
 
 enum
 {
-    TOUCH_MODE = GUI_LAST,
+    TOUCH_SENSE = GUI_LAST,
+    TOUCH_MODE,
     TOUCH_ROTATE_INVERT
 };
 
@@ -553,6 +559,11 @@ static struct state *touch_back;
 
 static int touch_action(int tok, int val)
 {
+    int touch_idx = conf_slider_index(
+        config_get_d(CONFIG_TOUCH_SENSE),
+        touch_range,
+        ARRAYSIZE(touch_range)
+    );
     int r = 1;
 
     audio_play(AUD_MENU, 1.0f);
@@ -562,6 +573,13 @@ static int touch_action(int tok, int val)
     case GUI_BACK:
         exit_state(touch_back);
         touch_back = NULL;
+        break;
+
+    case TOUCH_SENSE:
+        config_set_d(CONFIG_TOUCH_SENSE, touch_range[val]);
+
+        gui_toggle(touch_ids[val]);
+        gui_toggle(touch_ids[touch_idx]);
         break;
 
     case TOUCH_MODE:
@@ -580,12 +598,21 @@ static int touch_action(int tok, int val)
 
 static int touch_gui(void)
 {
+    int touch_idx = conf_slider_index(
+        config_get_d(CONFIG_TOUCH_SENSE),
+        touch_range,
+        ARRAYSIZE(touch_range)
+    );
     int id, jd, kd, ld;
     int curr = config_get_d(CONFIG_TOUCH_MODE);
 
     if ((id = gui_vstack(0)))
     {
         conf_header(id, _("Touch"), GUI_BACK);
+
+        conf_slider(id, _("Touch Sensitivity"), TOUCH_SENSE, touch_idx, touch_ids, ARRAYSIZE(touch_ids));
+
+        gui_space(id);
 
         if ((jd = gui_harray(id)) && (kd = gui_vstack(jd)) && (ld = gui_vstack(jd)))
         {
