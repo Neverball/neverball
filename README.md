@@ -16,8 +16,6 @@ Release highlights can be found in [doc/release-notes.md](doc/release-notes.md).
 
 * [doc/manual.md](doc/manual.md): the game manual
 * [LICENSE.md](LICENSE.md): a description of licensing and exceptions
-* [doc/install.md](doc/install.md): instructions on how to build the
-  game from source code
 * [doc/authors.txt](doc/authors.txt): a list of people who have
   contributed to Neverball
 
