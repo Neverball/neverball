@@ -243,6 +243,9 @@ static void game_draw_tilt(const struct game_draw *gd, int d)
 
 static void game_refl_all(struct s_rend *rend, const struct game_draw *gd)
 {
+    if (skip_wireframe(WIREFRAME_FORE))
+        return;
+
     glPushMatrix();
     {
         game_draw_tilt(gd, 1);
@@ -353,6 +356,9 @@ static void game_draw_fore(struct s_rend *rend,
     const float *ball_p = gd->vary.uv[0].p;
 
     struct s_draw *draw = &gd->draw;
+
+    if (skip_wireframe(WIREFRAME_FORE))
+        return;
 
     glPushMatrix();
     {

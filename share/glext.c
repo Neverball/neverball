@@ -239,7 +239,7 @@ void glClipPlane4f_(GLenum p, GLfloat a, GLfloat b, GLfloat c, GLfloat d)
 
 void glBindTexture_(GLenum target, GLuint texture)
 {
-    if (gli.wireframe)
+    if (gli.wireframe_mode != WIREFRAME_NONE)
         texture = 0u;
 
     glBindTexture(target, texture);
@@ -247,10 +247,26 @@ void glBindTexture_(GLenum target, GLuint texture)
 
 void glToggleWireframe_(void)
 {
-    gli.wireframe = !gli.wireframe;
+    static const int modes[] = {
+        WIREFRAME_NONE,
+        WIREFRAME_FORE | WIREFRAME_BACK,
+        WIREFRAME_FORE,
+        WIREFRAME_BACK,
+        WIREFRAME_GRAD,
+        WIREFRAME_GUI,
+    };
+
+    static unsigned int curr_mode = 0;
+
+    curr_mode++;
+
+    if (curr_mode >= sizeof (modes) / sizeof (modes[0]))
+        curr_mode = 0;
+
+    gli.wireframe_mode = modes[curr_mode];
 
 #if !ENABLE_OPENGLES
-    if (gli.wireframe)
+    if (gli.wireframe_mode != WIREFRAME_NONE)
         glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
     else
         glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);

@@ -2415,6 +2415,9 @@ static void gui_paint_text(int id)
 
 void gui_paint(int id)
 {
+    if (skip_wireframe(WIREFRAME_GUI))
+        return;
+
     if (id && widget[id].type != GUI_FREE)
     {
         video_push_ortho();

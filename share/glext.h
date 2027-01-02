@@ -282,16 +282,24 @@ void glToggleWireframe_(void);
 
 /*---------------------------------------------------------------------------*/
 
+#define WIREFRAME_NONE 0
+#define WIREFRAME_FORE 1
+#define WIREFRAME_BACK 2
+#define WIREFRAME_GRAD 4
+#define WIREFRAME_GUI  8
+
+#define skip_wireframe(mode) (gli.wireframe_mode && !(gli.wireframe_mode & (mode)))
+
 struct gl_info
 {
     GLint max_texture_units;
     GLint max_texture_size;
 
+    int wireframe_mode;
+
     unsigned int texture_filter_anisotropic : 1;
     unsigned int shader_objects             : 1;
     unsigned int framebuffer_object         : 1;
-
-    unsigned int wireframe:1;
 };
 
 extern struct gl_info gli;

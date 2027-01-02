@@ -643,6 +643,9 @@ void vect_draw(struct s_rend *rend)
 
 void back_draw(struct s_rend *rend)
 {
+    if (skip_wireframe(WIREFRAME_GRAD))
+        return;
+
     if (back_depth > 0 && back_state)
     {
         struct mtrl *mp = mtrl_get(back.base.mtrls ? back.base.mtrls[0] : -1);

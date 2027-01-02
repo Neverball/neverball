@@ -267,6 +267,42 @@ static void game_draw_beams(struct s_rend *rend, const struct s_base *bp,
     }
 }
 
+static void game_draw_fore(struct s_rend *rend,
+                           const struct s_draw *fp,
+                           float T[16], int pose, float t)
+{
+    if (skip_wireframe(WIREFRAME_FORE))
+        return;
+
+    /* Configure the lighting. */
+
+    light_conf();
+
+    /* Draw the floor. */
+
+    sol_draw(fp, rend, 0, 1);
+
+    /* Draw the game elements. */
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    if (pose == 0)
+    {
+        game_draw_balls(rend, fp->vary, T, t);
+        game_draw_vect(rend, fp->vary);
+    }
+
+    glDepthMask(GL_FALSE);
+    {
+        game_draw_flags(rend, fp->base);
+        game_draw_beams(rend, fp->base, fp->vary);
+    }
+    glDepthMask(GL_TRUE);
+
+    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
 /*---------------------------------------------------------------------------*/
 
 static void game_shadow_conf(int enable)
@@ -331,33 +367,7 @@ void putt_draw(int pose, float t)
         }
         glPopMatrix();
 
-        /* Configure the lighting. */
-
-        light_conf();
-
-        /* Draw the floor. */
-
-        sol_draw(fp, &rend, 0, 1);
-
-        /* Draw the game elements. */
-
-        glEnable(GL_BLEND);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-        if (pose == 0)
-        {
-            game_draw_balls(&rend, fp->vary, T, t);
-            game_draw_vect(&rend, fp->vary);
-        }
-
-        glDepthMask(GL_FALSE);
-        {
-            game_draw_flags(&rend, fp->base);
-            game_draw_beams(&rend, fp->base, fp->vary);
-        }
-        glDepthMask(GL_TRUE);
-
-        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        game_draw_fore(&rend, fp, T, pose, t);
     }
     glPopMatrix();
     video_pop_matrix();

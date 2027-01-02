@@ -643,9 +643,12 @@ void sol_back(const struct s_draw *draw,
               struct s_rend *rend,
               float n, float f, float t)
 {
-    if (!(draw && draw->base && draw->base->rc))
+    if (skip_wireframe(WIREFRAME_BACK))
         return;
 
+    if (!(draw && draw->base && draw->base->rc))
+        return;
+    
     glDepthMask(GL_FALSE);
 
     sol_bill_enable(draw);
