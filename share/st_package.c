@@ -29,6 +29,7 @@
 /*---------------------------------------------------------------------------*/
 
 #define PACKAGE_STEP 4
+#define PACKAGE_PAGE(id) (((id) / PACKAGE_STEP) * PACKAGE_STEP)
 
 static int total = 0;
 static int first = 0;
@@ -241,6 +242,7 @@ static void fetch_package_images(void)
 static int package_action(int tok, int val)
 {
     enum package_status status;
+    int f = 0;
 
     audio_play(AUD_MENU, 1.0f);
 
@@ -252,18 +254,28 @@ static int package_action(int tok, int val)
 
     case GUI_PREV:
 
-        first = MAX(first - PACKAGE_STEP, 0);
-        do_init = 0;
-        return exit_state(&st_package);
+        f = MAX(first - PACKAGE_STEP, 0);
+        f = PACKAGE_PAGE(f);
 
+        if (first != f)
+        {
+            first = f;
+            do_init = 0;
+            return exit_state(&st_package);
+        }
         break;
 
     case GUI_NEXT:
 
-        first = MIN(first + PACKAGE_STEP, total - 1);
-        do_init = 0;
-        return goto_state(&st_package);
+        f = MIN(first + PACKAGE_STEP, total - 1);
+        f = PACKAGE_PAGE(f);
 
+        if (first != f)
+        {
+            first = f;
+            do_init = 0;
+            return goto_state(&st_package);
+        }
         break;
 
     case PACKAGE_SELECT:
@@ -533,7 +545,8 @@ static int package_enter(struct state *st, struct state *prev, int intent)
         package_back = prev;
 
         total = package_count();
-        first = MIN(first, (total - 1) - ((total - 1) % PACKAGE_STEP));
+        first = MIN(first, total - 1);
+        first = PACKAGE_PAGE(first);
 
         audio_music_fade_to(0.5f, "bgm/inter.ogg");
     }
@@ -624,7 +637,7 @@ void goto_package(int package_id, struct state *back_state)
 
     /* Navigate to the page. */
 
-    first = (package_id / PACKAGE_STEP) * PACKAGE_STEP;
+    first = PACKAGE_PAGE(package_id);
     do_init = 0;
     goto_state(&st_package);
 
