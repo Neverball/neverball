@@ -39,10 +39,12 @@
 #include "st_demo.h"
 #include "st_title.h"
 #include "st_shared.h"
+#include "st_common.h"
 
 /*---------------------------------------------------------------------------*/
 
 #define DEMO_STEP 10
+#define DEMO_PAGE(id) (((id) / DEMO_STEP) * DEMO_STEP)
 #define DEMO_DATE_FORMAT _("%b %d %Y, %I:%M:%S %p")
 
 static Array items;
@@ -69,6 +71,8 @@ static void demo_select(int i);
 
 static int demo_action(int tok, int val)
 {
+    int f = 0;
+
     audio_play(AUD_MENU, 1.0f);
 
     switch (tok)
@@ -77,17 +81,33 @@ static int demo_action(int tok, int val)
         return exit_state(&st_title);
 
     case GUI_NEXT:
-        first += DEMO_STEP;
-        return goto_state(&st_demo);
+        f = MIN(first + DEMO_STEP, total - 1);
+        f = DEMO_PAGE(f);
+
+        if (first != f)
+        {
+            first = f;
+            return goto_state(&st_demo);
+        }
         break;
 
     case GUI_PREV:
-        first -= DEMO_STEP;
-        return exit_state(&st_demo);
+        f = MAX(0, first - DEMO_STEP);
+        f = DEMO_PAGE(f);
+
+        if (first != f)
+        {
+            first = f;
+            return exit_state(&st_demo);
+        }
         break;
 
     case DEMO_SELECT:
+        if (val == selected)
+            return demo_action(DEMO_PLAY, val);
+
         demo_select(val);
+
         break;
 
     case DEMO_ORDER_BY:
@@ -384,6 +404,14 @@ static void demo_select(int demo)
 
 /*---------------------------------------------------------------------------*/
 
+static void demo_common_paint(int id, float t)
+{
+    game_client_draw(0, t);
+    gui_paint(id);
+}
+
+/*---------------------------------------------------------------------------*/
+
 static int demo_gui(void)
 {
     int id, jd, kd;
@@ -433,7 +461,7 @@ static int demo_gui(void)
         {
             gui_label(id, _("No Replays"), GUI_MED, 0, 0);
             gui_space(id);
-            gui_state(id, _("Back"), GUI_SML, GUI_BACK, 0);
+            gui_start(id, _("Back"), GUI_SML, GUI_BACK, 0);
 
             gui_layout(id, 0, 0);
         }
@@ -449,6 +477,8 @@ static int demo_gui(void)
 
 static int demo_enter(struct state *st, struct state *prev, int intent)
 {
+    common_init(demo_action);
+
     game_server_free(NULL);
 
     if (!items || (prev == &st_demo_del))
@@ -463,7 +493,8 @@ static int demo_enter(struct state *st, struct state *prev, int intent)
         total = array_len(items);
     }
 
-    first       = first < total ? first : 0;
+    first       = MIN(first, total - 1);
+    first       = DEMO_PAGE(first);
     last        = MIN(first + DEMO_STEP - 1, total - 1);
     last_viewed = MIN(MAX(first, last_viewed), last);
 
@@ -490,11 +521,6 @@ static int demo_leave(struct state *st, struct state *next, int id, int intent)
         return transition_page(id, 0, intent);
 
     return transition_slide(id, 0, intent);
-}
-
-static void demo_timer(int id, float dt)
-{
-    gui_timer(id, dt);
 }
 
 static void demo_point(int id, int x, int y, int dx, int dy)
@@ -531,48 +557,6 @@ static void demo_stick(int id, int a, float v, int bump)
 
         gui_pulse(jd, 1.2f);
     }
-}
-
-static int demo_keybd(int c, int d)
-{
-    if (d)
-    {
-        if (c == KEY_EXIT)
-            return demo_action(GUI_BACK, 0);
-    }
-    return 1;
-}
-
-static int demo_buttn(int b, int d)
-{
-    if (d)
-    {
-        int active = gui_active();
-
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_A, b))
-        {
-            if (total)
-            {
-                int token = gui_token(active);
-                int value = gui_value(active);
-
-                if (token == DEMO_SELECT && value == selected)
-                    return demo_action(DEMO_PLAY, 0);
-                else
-                    return demo_action(token, value);
-            }
-            else
-                return demo_action(GUI_BACK, 0);
-        }
-
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
-            return demo_action(GUI_BACK, 0);
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_L1, b) && first > 0)
-            return demo_action(GUI_PREV, 0);
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_R1, b) && first + DEMO_STEP < total)
-            return demo_action(GUI_NEXT, 0);
-    }
-    return 1;
 }
 
 /*---------------------------------------------------------------------------*/
@@ -1010,14 +994,14 @@ static int demo_compat_buttn(int b, int d)
 struct state st_demo = {
     demo_enter,
     demo_leave,
-    shared_paint,
-    demo_timer,
+    demo_common_paint,
+    common_timer,
     demo_point,
     demo_stick,
-    shared_angle,
-    shared_click,
-    demo_keybd,
-    demo_buttn
+    NULL,
+    common_click,
+    common_keybd,
+    common_buttn
 };
 
 struct state st_demo_play = {
@@ -1041,7 +1025,7 @@ struct state st_demo_end = {
     demo_end_timer,
     shared_point,
     shared_stick,
-    shared_angle,
+    NULL,
     shared_click,
     demo_end_keybd,
     demo_end_buttn
@@ -1050,11 +1034,11 @@ struct state st_demo_end = {
 struct state st_demo_del = {
     demo_del_enter,
     shared_leave,
-    shared_paint,
+    demo_common_paint,
     shared_timer,
     shared_point,
     shared_stick,
-    shared_angle,
+    NULL,
     shared_click,
     demo_del_keybd,
     demo_del_buttn
@@ -1063,11 +1047,11 @@ struct state st_demo_del = {
 struct state st_demo_compat = {
     demo_compat_enter,
     shared_leave,
-    shared_paint,
+    demo_common_paint,
     demo_compat_timer,
     shared_point,
     shared_stick,
-    shared_angle,
+    NULL,
     shared_click_basic,
     demo_compat_keybd,
     demo_compat_buttn
