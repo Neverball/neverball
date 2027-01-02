@@ -23,15 +23,18 @@
 #include "key.h"
 
 #include "game_common.h"
+#include "game_client.h"
 
 #include "st_set.h"
 #include "st_title.h"
 #include "st_start.h"
 #include "st_shared.h"
+#include "st_common.h"
 
 /*---------------------------------------------------------------------------*/
 
 #define SET_STEP 6
+#define SET_PAGE(id) (((id) / SET_STEP) * SET_STEP)
 
 static int total = 0;
 static int first = 0;
@@ -48,6 +51,8 @@ enum
 
 static int set_action(int tok, int val)
 {
+    int f = 0;
+
     audio_play(AUD_MENU, 1.0f);
 
     switch (tok)
@@ -59,17 +64,29 @@ static int set_action(int tok, int val)
 
     case GUI_PREV:
 
-        first -= SET_STEP;
-        do_init = 0;
-        return exit_state(&st_set);
+        f = MAX(0, first - SET_STEP);
+        f = SET_PAGE(f);
+
+        if (first != f)
+        {
+            first = f;
+            do_init = 0;
+            return exit_state(&st_set);
+        }
 
         break;
 
     case GUI_NEXT:
 
-        first += SET_STEP;
-        do_init = 0;
-        return goto_state(&st_set);
+        f = MIN(first + SET_STEP, total - 1);
+        f = SET_PAGE(f);
+
+        if (first != f)
+        {
+            first = f;
+            do_init = 0;
+            return goto_state(&st_set);
+        }
 
         break;
 
@@ -149,10 +166,13 @@ static int set_gui(void)
 
 static int set_enter(struct state *st, struct state *prev, int intent)
 {
+    common_init(set_action);
+
     if (do_init)
     {
         total = set_init();
-        first = MIN(first, (total - 1) - ((total - 1) % SET_STEP));
+        first = MIN(first, total - 1);
+        first = SET_PAGE(first);
 
         audio_music_fade_to(0.5f, "bgm/inter.ogg");
         audio_play(AUD_START, 1.f);
@@ -171,6 +191,12 @@ static int set_leave(struct state *st, struct state *next, int id, int intent)
         return transition_page(id, 0, intent);
 
     return transition_slide(id, 0, intent);
+}
+
+static void set_paint(int id, float t)
+{
+    game_client_draw(0, t);
+    gui_paint(id);
 }
 
 static void set_over(int i)
@@ -195,45 +221,17 @@ static void set_stick(int id, int a, float v, int bump)
         set_over(gui_value(jd));
 }
 
-static int set_keybd(int c, int d)
-{
-    if (d)
-    {
-        if (c == KEY_EXIT)
-            return set_action(GUI_BACK, 0);
-    }
-    return 1;
-}
-
-static int set_buttn(int b, int d)
-{
-    if (d)
-    {
-        int active = gui_active();
-
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_A, b))
-            return set_action(gui_token(active), gui_value(active));
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_B, b))
-            return set_action(GUI_BACK, 0);
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_L1, b) && first > 0)
-            return set_action(GUI_PREV, 0);
-        if (config_tst_d(CONFIG_JOYSTICK_BUTTON_R1, b) && first + SET_STEP < total)
-            return set_action(GUI_NEXT, 0);
-    }
-    return 1;
-}
-
 /*---------------------------------------------------------------------------*/
 
 struct state st_set = {
     set_enter,
     set_leave,
-    shared_paint,
-    shared_timer,
+    set_paint,
+    common_timer,
     set_point,
     set_stick,
-    shared_angle,
-    shared_click,
-    set_keybd,
-    set_buttn
+    NULL,
+    common_click,
+    common_keybd,
+    common_buttn
 };

@@ -204,7 +204,7 @@ int common_keybd(int c, int d)
             return common_action(GUI_PREV, 0);
 
         if (c == SDLK_RIGHTBRACKET)
-            return common_action(GUI_NEXT, 0);
+             return common_action(GUI_NEXT, 0);
     }
 
     return 1;
